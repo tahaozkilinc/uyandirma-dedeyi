@@ -284,6 +284,8 @@
   const sleep = () => { if (app.scr === 'play' && app.phase === 'play') { app.paused = true; app.sim.up(); } press = null; G.haptic.drag(0); au.suspend(); };
   document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : au.resume())); G.pause = sleep; G.resume = () => au.resume();
   addEventListener('resize', resize);
+  // iOS guvenli alani sayfa acildiktan sonra bildirebilir ve 'resize' gondermez.
+  if (globalThis.ResizeObserver) new ResizeObserver(() => { const b = v.st; resize(); if (v.st !== b) G.native('alan', { info: `guvenli ${Math.round(v.st * v.s)}` }); }).observe(probe, { box: 'border-box' });
 
   // --- Kare ---
   let lastT = 0;

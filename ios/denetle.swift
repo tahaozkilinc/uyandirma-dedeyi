@@ -9,6 +9,8 @@ func report(_ ok: Bool, _ text: String) { print("::\(ok ? "notice" : "error")::\
 let log = (try? String(contentsOfFile: dir + "/konsol.txt", encoding: .utf8)) ?? ""
 let lines = log.split(separator: "\n").filter { $0.contains("DEDE ") }
 report(lines.filter { $0.contains("ready") && $0.contains("yazi tipi true") }.count == 4, "Acilis kayitlari: " + lines.joined(separator: " / "))
+let areas = log.components(separatedBy: "DEDE ready").dropFirst().map { $0.range(of: "guvenli [1-9]", options: .regularExpression) != nil }
+report(areas.count == 4 && !areas.contains(false), "Guvenli alan her acilista olculdu: \(areas)")
 report(!lines.contains { $0.contains("DEDE error") }, "JS hatasi denetimi")
 
 for name in ["kapak", "bolum-0", "bolum-13", "bolum-23"] {
