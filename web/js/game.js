@@ -21,7 +21,7 @@
 
   // Oda ve kucuk resimler bir kez cizilip saklanir
   const useRoom = (act, Lv) => {
-    const k = act + ':' + (Lv ? Lv.item : '') + ':' + cv.width + 'x' + cv.height;
+    const k = act + ':' + (Lv ? Lv.item + Lv.g[0] : '') + ':' + cv.width + 'x' + cv.height;
     if (k !== roomKey) { roomKey = k; room = room || document.createElement('canvas'); room.width = cv.width; room.height = cv.height; const r = room.getContext('2d', { alpha: false }); A.use(r); const z = v.s * v.dpr; r.setTransform(z, 0, 0, z, v.side * z, v.top * z); W.room(act, Lv, v); A.use(ctx); }
     A.glow = W.THEME[act].glow; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(room, 0, 0); ctx.restore();
   };
@@ -39,9 +39,15 @@
   const unlocked = (i) => i === 0 || G.save.stars[i - 1] > 0;
   const nextLevel = () => { for (let i = 0; i < 24; i++) if (!G.save.stars[i]) return i; return 0; };
   const actOf = (i) => Math.floor(i / 6);
-  const start = (i, seed) => { app.idx = i; app.sim = new G.Sim(i, seed || (Date.now() & 0xffffff)); setScr('play'); app.phase = 'intro'; app.pt = 0; Object.assign(vis, freshVis()); cur = 1; curTo = 1; au.mode('game', actOf(i)); };
+  const start = (i, seed, L, wake) => { if (!L) app.duty = null; app.idx = i; app.sim = new G.Sim(i, seed || (Date.now() & 0xffffff), L, wake); setScr('play'); app.phase = 'intro'; app.pt = 0; Object.assign(vis, freshVis()); cur = 1; curTo = 1; au.mode('game', actOf(i)); };
   G.start = start;
+  // Gece nobeti: tek uyku, art arda esyalar. Uyku hafifligi bolumden bolume tasinir.
+  const duty = (go_on) => {
+    if (!go_on) app.duty = { n: 0, recent: [], wake: 0, r: G.rng(Date.now() & 0xffffff), rec: false }; const d = app.duty, [i, L] = G.dutyLevel(d.n, d.r, d.recent); d.recent = [i, ...d.recent].slice(0, 3); start(i, 0, L, d.wake * 0.6);
+  };
+  G.startDuty = duty;
 
+  const again = () => (app.duty ? duty() : start(app.idx));
   // --- Dugmeler ---
   const icon = {
     oyna: () => S(C.krem, 'M-7 -11L12 0L-7 11Z', { w: 2, g: 0 }), sonraki: () => S(C.krem, 'M-10 -9L2 0L-10 9ZM1 -9L13 0L1 9Z', { w: 2, g: 0 }),
@@ -62,7 +68,7 @@
   const shade = (a) => { ctx.fillStyle = `rgba(20,6,14,${a})`; ctx.fillRect(-v.side - 2, -v.top - 2, 404 + v.side * 2, 704 + v.top + v.bot); };
 
   // --- Oyun gorseli durumu ---
-  const freshVis = () => ({ walk: 0, roll: 0, amp: 0, face: 1, puffs: [], waves: [], conf: [], dim: 0, bub: 0, eye: 0, noise: 0, red: 0, open: 0, headX: 0, zoom: 0, hint: 0, moved: 0, pend: 0, warnN: 0, fx: [], lost: [0, 0, 0], ptr: null, unlock: null, starN: 0 });
+  const freshVis = () => ({ walk: 0, roll: 0, amp: 0, face: 1, puffs: [], waves: [], conf: [], dim: 0, dark: 0, bub: 0, eye: 0, noise: 0, red: 0, open: 0, headX: 0, zoom: 0, hint: 0, moved: 0, pend: 0, warnN: 0, fx: [], lost: [0, 0, 0], ptr: null, unlock: null, starN: 0 });
   const vis = freshVis();
   const puff = (x, y, col, n, sp = 60) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU; vis.puffs.push({ x, y, vx: cos(a) * sp * Math.random(), vy: sin(a) * sp * Math.random() - 20, l: 1, col, r: 2 + Math.random() * 3 }); } };
   const onEvents = (s) => {
@@ -79,15 +85,19 @@
       else if (e.type === 'hush') { au.tick(4); G.haptic.hit(0.4, 0.3); puff(e.x, e.y - 20, C.safran, 6, 40); }
       else if (e.type === 'thunder') { au.thunder(); G.haptic.hit(0.9, 0.05); if (!calm.matches) shake = 0.35; }
       else if (e.type === 'wake') { app.phase = 'waking'; app.pt = 0; au.duck(true); au.alarm(); G.haptic.hit(1, 1); shake = 1; pickReaction(); }
+      else if (e.type === 'part') { au.star(0); G.haptic.hit(0.6, 0.4); puff(s.L.g[0], s.L.g[1], C.safran, 14, 90); puff(s.x, s.y, C.krem, 10, 70); }
       else if (e.type === 'win') finish(s);
     }
     s.ev.length = 0;
   };
   const finish = (s) => {
-    app.phase = 'winning'; app.pt = 0; const n = s.stars(), i = app.idx, sv = G.save, isNew = !sv.stars[i];
+    app.phase = 'winning'; app.pt = 0; G.haptic.drag(0);
+    if (app.duty) { const d = app.duty; d.n++; d.wake = s.wake; if (d.n > G.save.duty) { G.save.duty = d.n; d.rec = true; } }
+    const n = s.stars(), i = app.idx, sv = G.save, isNew = !sv.stars[i];
     const dreamWas = G.LEVELS.some((l, k) => l.dream === s.L.dream && sv.stars[k]);
-    sv.stars[i] = Math.max(sv.stars[i] || 0, n); sv.best[i] = Math.max(sv.best[i] || 0, s.silence()); vis.unlock = null;
-    if (!dreamWas) vis.unlock = { k: 'ruya', id: s.dream.id, ad: s.dream.ad }; if (isNew && i % 6 === 5 && i < 23) vis.unlock = { k: 'perde', ad: G.ACTS[actOf(i) + 1].ad, act: actOf(i) + 1 };
+    if (!app.duty) sv.stars[i] = Math.max(sv.stars[i] || 0, n); if (!app.duty) sv.best[i] = Math.max(sv.best[i] || 0, s.silence()); vis.unlock = null;
+    if (!app.duty && isNew && i === 5) G.native('degerlendir');
+    if (!dreamWas && !app.duty) vis.unlock = { k: 'ruya', id: s.dream.id, ad: s.dream.ad }; if (!app.duty && isNew && i % 6 === 5 && i < 23) vis.unlock = { k: 'perde', ad: G.ACTS[actOf(i) + 1].ad, act: actOf(i) + 1 };
     G.store(); au.win(); G.haptic.hit(0.6, 0.4); for (let k = 0; k < 40; k++) vis.conf.push({ x: s.x, y: s.y - 20, vx: (Math.random() - 0.5) * 260, vy: -80 - Math.random() * 240, r: Math.random() * TAU, k: [C.nar, C.safran, C.turkuaz, C.krem, C.mor][k % 5], l: 1 });
     app.pick = [['Ucuz atlattın.', 'Horultu kıl payı sürdü.', 'Dede duydu, üşendi.'], ['Bir kaş oynadı.', 'Yastık şüphelendi.', 'Kulak kabardı, geçti.'], ['Çıt çıkmadı!', 'Gölge gibi geçtin.', 'Toz bile uyanmadı.']][n - 1][Math.floor(Math.random() * 3)];
   };
@@ -107,7 +117,7 @@
     if (app.phase === 'intro') { if (app.pt > 1.7) { app.phase = 'play'; app.pt = 0; curTo = 0; au.curtain(); } return; }
     if (app.phase === 'play' && !app.paused) {
       app.acc = Math.min((app.acc || 0) + dt, 0.1); while (app.acc >= 1 / 120) { app.acc -= 1 / 120; s.step(1 / 120); } onEvents(s);
-      au.drag(s, dt); au.tension(s.wake, s.state); if (au.heart(dt, 62 + s.wake * 80, Math.max(0, s.wake - 0.3) + (s.state !== 'sleep' ? 0.5 : 0))) G.haptic.hit(0.25 + s.wake * 0.5, 0.1);
+      au.drag(s, dt); au.wind(s.windy ? s.gust : 0); au.tension(s.wake, s.state); if (au.heart(dt, 62 + s.wake * 80, Math.max(0, s.wake - 0.3) + (s.state !== 'sleep' ? 0.5 : 0))) G.haptic.hit(0.25 + s.wake * 0.5, 0.1);
       const danger = Math.max(0, s.noise * s.prox() - s.mask); G.haptic.drag(s.held ? Math.round(clamp((s.speed > 12 ? 0.06 : 0) + s.noise * 0.35 + danger * 0.9, 0, 1) * 20) / 20 : 0);
     } else { G.haptic.drag(0); if (au.on && !app.paused) { au.drag(s, dt); au.tension(0, 'sleep'); } }
     // canlandirma degiskenleri
@@ -115,12 +125,15 @@
     if (Math.abs(s.vx) > 16) vis.face = damp(vis.face, Math.sign(s.vx), 7, dt); vis.dim = damp(vis.dim, asleep ? s.wake * 0.35 : 1, 6, dt); vis.bub = damp(vis.bub, asleep && app.phase !== 'waking' ? 1 : 0, asleep ? 4 : 18, dt);
     vis.eye = damp(vis.eye, app.phase === 'waking' ? 1.15 : s.state === 'look' ? Math.max(0.55, s.wake) : s.wake, 7, dt); vis.noise = damp(vis.noise, s.noise, 18, dt); vis.red = damp(vis.red, app.phase === 'waking' ? 1 : clamp((s.over || 0) * 1.5 + (s.caught && s.state === 'look' && s.speed > G.STILL ? 0.8 : 0) + Math.max(0, s.wake - 0.6), 0, 1), 8, dt);
     vis.open = damp(vis.open, app.phase === 'waking' ? 1.2 : s.state === 'look' ? 0.85 : 0, 13, dt); vis.moved += s.speed * dt;
-    const lim = G.starLimits(s.it.mass); vis.starN = s.total < lim[0] ? 3 : s.total < lim[1] ? 2 : 1; for (let i = 0; i < 3; i++) { if (i >= vis.starN && !vis.lost[i]) { vis.lost[i] = 0.01; if (app.phase === 'play') au.hit('clay', 0.25); } if (vis.lost[i]) vis.lost[i] = Math.min(1, vis.lost[i] + dt * 1.6); }
+    // Oda once gorunur; oyuncu dokununca elektrik gider.
+    const out = s.L.dark && s.started && !s.done; if (out && vis.dark === 0) { au.hit('clay', 0.5); G.haptic.hit(0.6, 0.9); } vis.dark = out || vis.dark > 0.01 ? damp(vis.dark, out ? 1 : 0, 3.5, dt) : 0;
+    const lim = G.starLimits(s.it.mass, s.L.s2); vis.starN = s.total < lim[0] ? 3 : s.total < lim[1] ? 2 : 1; for (let i = 0; i < 3; i++) { if (i >= vis.starN && !vis.lost[i]) { vis.lost[i] = 0.01; if (app.phase === 'play') au.hit('clay', 0.25); } if (vis.lost[i]) vis.lost[i] = Math.min(1, vis.lost[i] + dt * 1.6); }
     for (const w of vis.waves) w.t += dt; vis.waves = vis.waves.filter((w) => w.t < w.d + 1.1); if (!asleep) vis.waves = vis.waves.filter((w) => w.t < 0.0);
     for (const p of vis.puffs) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 90 * dt; p.l -= dt * 1.7; } vis.puffs = vis.puffs.filter((p) => p.l > 0); for (const f of vis.fx) f.t += dt * 1.8; vis.fx = vis.fx.filter((f) => f.t < 1);
     for (const p of vis.conf) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.985; p.vy = Math.min(p.vy + 260 * dt, 70); p.r += dt * 6; p.l -= dt * 0.42; } vis.conf = vis.conf.filter((p) => p.l > 0);
     if (app.phase === 'waking') { vis.zoom = damp(vis.zoom, 1, 5, dt); if (app.pt > 1.25) go(() => { setScr('rx'); app.spoke = false; app.hitT = 0; }); }
-    if (app.phase === 'winning' && app.pt > 1.5) { app.phase = 'result'; app.pt = 0; app.starShown = 0; }
+    if (app.phase === 'winning' && app.duty && app.pt > 1.1) go(() => duty(true));
+    else if (app.phase === 'winning' && app.pt > 1.5) { app.phase = 'result'; app.pt = 0; app.starShown = 0; }
     if (app.phase === 'result') { const n = s.stars(); while (app.starShown < n && app.pt > 0.45 + app.starShown * 0.38) { au.star(app.starShown++); G.haptic.hit(0.5 + app.starShown * 0.15, 0.7); } }
   };
 
@@ -135,6 +148,8 @@
     if (act === 0 || act === 3) { const d = new Date(), cy = act ? 50 : 52; J(338, cy, (d.getHours() + d.getMinutes() / 60) * TAU / 12, () => seg(0, 0, 0, -8, A.INK, 2.6)); J(338, cy, d.getMinutes() * TAU / 60, () => seg(0, 0, 0, -13, A.INK, 1.8)); J(338, cy, Math.floor(T) * TAU / 60, () => seg(0, 3, 0, -14, C.kirmizi, 1)); }
     // hedef: yerde isikli madalyon
     const [gx, gy] = Lv.g, pr = s.it.r; J(gx, gy, 0, () => { const p = 1 + sin(T * 3) * 0.04; ctx.globalAlpha = 0.9; E(A.rgba(A.glow, 0.35), 0, 0, (pr + 15) * p, (pr + 15) * 0.8 * p, { w: 0, g: 0 }); ctx.save(); ctx.scale(1, 0.8); J(0, 0, T * 0.25, () => { ring(0, 0, (pr + 13) * p, 20, 2.1, 0, TAU, A.INK); ring(0, 0, (pr + 13) * p, 20, 1.5); ring(0, 0, (pr + 5) * p, 14, 1.1); }); ctx.restore(); ctx.globalAlpha = 1; });
+    for (const p of Lv.p) if (p[0] === 'ruzgar') W.wind(p, T, s.gust);
+    if (Lv.s2) { const z = s.it.r < 22 ? 1.38 : 1, q = s.part ? Lv.g : Lv.s2; J(q[0], q[1], 0, () => { E('rgba(27,12,16,.32)', 0, s.it.r * 0.62, s.it.r, s.it.r * 0.34, { w: 0, g: 0 }); A.item(s.it.id, T); }, z); }
     // degnek
     if (s.held && app.phase === 'play') { const bx = s.x + (s.x - 200) * 0.12, by = 704 + v.bot; seg(s.x, s.y, bx, by, A.rgba('#1b0c10', 0.75), 5); seg(s.x, s.y, bx, by, C.safran, 2.2); }
     const side = gx < 200 ? 1 : -1, kid = { x: clamp(gx + side * (pr + 26), 20, 380), y: Math.min(gy + 12, 690) };
@@ -154,7 +169,7 @@
     // dedenin bakisi: el feneri gibi gezen isik
     if (s.state === 'look' && app.phase === 'play') { const ex = s.ear.x + 10, ey = s.ear.y - 2, a = Math.atan2(s.y - ey, s.x - ex) + sin(T * 2.2) * 0.12, z = 0.2, k = Math.min(1, s.stT * 5); ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(ex, ey, 4, ex, ey, 430); g.addColorStop(0, `rgba(255,232,150,${0.6 * k})`); g.addColorStop(1, 'rgba(255,200,90,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.arc(ex, ey, 430, a - z, a + z); ctx.closePath(); ctx.fill(); ctx.restore(); }
     let fl = 0; if (s.flash >= 0) { const q = s.flash; fl = calm.matches ? (q < 0.4 ? 0.35 : 0) : Math.max(0, 1 - q * 5) + Math.max(0, 1 - Math.abs(q - 0.32) * 9) * 0.7; } const th = W.THEME[act];
-    W.light(v, act, { t: T, x: lerp(th.lx, s.ear.x, vis.dim * 0.8), y: lerp(th.ly, s.ear.y, vis.dim * 0.8), dim: vis.dim, red: vis.red, flash: fl });
+    const dk = vis.dark; W.light(v, act, { dark: fl < 0.1 ? dk : 0, t: T, x: lerp(lerp(th.lx, s.x, dk), s.ear.x, vis.dim * lerp(0.8, 0.4, dk)), y: lerp(lerp(th.ly, s.y, dk), s.ear.y, vis.dim * lerp(0.8, 0.4, dk)), dim: vis.dim, red: vis.red, flash: fl });
     { const p = 1 + sin(T * 3) * 0.05; ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(gx, gy, 4, gx, gy, pr + 62); g.addColorStop(0, 'rgba(255,214,120,.42)'); g.addColorStop(1, 'rgba(255,190,80,0)'); ctx.fillStyle = g; ctx.fillRect(gx - 120, gy - 120, 240, 240); ctx.restore(); ctx.save(); ctx.translate(gx, gy); ctx.scale(1, 0.8); ctx.rotate(T * 0.25); ctx.globalAlpha = 0.75 + 0.2 * sin(T * 3); ring(0, 0, (pr + 13) * p, 20, 1.6, 0, TAU, '#ffe9ae'); ctx.restore(); }
     // esyanin halesi: altin = horultunun ortugu pay, ic halka = senin sesin
     if (app.phase === 'play') { const pk = s.prox(), rr = s.it.r + 12, y = s.y - s.it.r * 0.25, allow = s.mask / pk; if (allow > 0.03) { ctx.globalAlpha = 0.95; E(null, s.x, y, rr + allow * 46, rr + allow * 46, { w: 4, k: '#ffd45e' }); ctx.globalAlpha = 0.2; E(C.safran, s.x, y, rr + allow * 46, rr + allow * 46, { w: 0, g: 0 }); ctx.globalAlpha = 1; } if (vis.noise > 0.03) { const bad = vis.noise > allow + 0.02, q = rr + vis.noise * 46 + (bad ? sin(T * 50) * 1.5 : 0); ctx.globalAlpha = clamp(vis.noise * 3, 0.25, 0.95); E(null, s.x, y, q, q, { w: bad ? 4.4 : 2.4, k: bad ? '#ff4a26' : '#fff6dd' }); ctx.globalAlpha = 1; } }
@@ -189,12 +204,13 @@
       L(`M-34 0Q0 ${-2 - o * 34} 34 0Q0 ${2 + o * 26} -34 0Z`, '#dd8f5e', 3.6); if (o < 0.35) for (const q of [-20, -7, 7, 20]) L(`M${q} ${4 + o * 8}l${q * 0.14} 6`, '#dd8f5e', 2.4); J(0, -14 - o * 6, 0, () => S(C.beyaz, 'M-26 3Q-20 -7 0 -7Q20 -7 26 3Q0 -2 -26 3Z', { w: 1.6 }));
       for (let i = 0; i < 19; i++) { const x = -63 + i * 7, on = i / 19 < s.wake - 0.001; dot(x, 24, on ? 2.8 : 1.7, on ? A.mix('#ffd45e', '#ff3b1c', i / 18) : A.rgba('#ffe7a8', 0.35)); }
       const n = clamp(vis.noise * s.prox() / 1.1, 0, 1); if (n > 0.02) { const bad = vis.noise * s.prox() > s.mask; seg(-63, 30, -63 + 126 * n, 30, bad ? '#ff4a26' : '#fff6dd', 2.2); }
-      for (let i = 0; i < 3; i++) { const k = vis.lost[i]; if (k < 1) J(108 + i * 21, -4 + k * 30, k * 1.5, () => { ctx.globalAlpha = 1 - k; A.star(C.safran, 0, 0, 9.5, { w: 2 }); ctx.globalAlpha = 1; }); if (k > 0) A.star(null, 108 + i * 21, -4, 8, { w: 1.6, k: A.rgba('#ffe7a8', 0.45) }); }
+      if (app.duty) { E(C.kirmizi, 128, 0, 23, 23, { w: 2.4 }); ring(128, 0, 18.5, 16, 1.1); A.text(String(app.duty.n), 128, 9, 26, C.krem, { k: A.INK, w: 4 }); }
+      else for (let i = 0; i < 3; i++) { const k = vis.lost[i]; if (k < 1) J(108 + i * 21, -4 + k * 30, k * 1.5, () => { ctx.globalAlpha = 1 - k; A.star(C.safran, 0, 0, 9.5, { w: 2 }); ctx.globalAlpha = 1; }); if (k > 0) A.star(null, 108 + i * 21, -4, 8, { w: 1.6, k: A.rgba('#ffe7a8', 0.45) }); }
     });
-    if (app.phase === 'play' && !app.paused) button('pause', 32, y - 2, 19, 'dur', C.mor, () => { app.paused = true; s.up(); au.tension(0, 'sleep'); G.haptic.drag(0); });
+    if (app.phase === 'play' && !app.paused) button('pause', 32, y - 2, 19, 'dur', C.mor, () => { app.paused = true; s.up(); au.quiet(); G.haptic.drag(0); });
   };
   const panel = (y, h, w = 320) => { R(A.rgba('#1b0c10', 0.4), 200 - w / 2 + 3, y + 6, w, h, 20, { w: 0, g: 0 }); R('#7a1d24', 200 - w / 2, y, w, h, 20, { w: 3, g: [200, y + h / 2, Math.hypot(w, h) * 0.62] }); R(null, 200 - w / 2 + 9, y + 9, w - 18, h - 18, 13, { w: 1.4, k: A.rgba('#ffe7a8', 0.5) }); dots(200 - w / 2 + 24, y + 15, 200 + w / 2 - 24, y + 15, 22, 1.5); dots(200 - w / 2 + 24, y + h - 15, 200 + w / 2 - 24, y + h - 15, 22, 1.5); };
-  const drawPause = () => { btns.length = 0; shade(0.55); panel(210, 250, 290); A.text('Mola', 200, 270, 40, C.krem, { k: A.INK }); button('res', 200, 328, 34, 'oyna', C.yesil, () => (app.paused = false)); button('ret', 118, 328, 25, 'tekrar', C.civit, () => go(() => { app.paused = false; start(app.idx); })); button('map', 282, 328, 25, 'harita', C.mor, () => go(() => { app.paused = false; setScr('map'); toCurrent(); })); toggles(408); };
+  const drawPause = () => { btns.length = 0; shade(0.55); panel(210, 250, 290); A.text('Mola', 200, 270, 40, C.krem, { k: A.INK }); button('res', 200, 328, 34, 'oyna', C.yesil, () => (app.paused = false)); button('ret', 118, 328, 25, 'tekrar', C.civit, () => go(() => { app.paused = false; again(); })); button('map', 282, 328, 25, 'harita', C.mor, () => go(() => { app.paused = false; setScr('map'); toCurrent(); })); toggles(408); };
   const toggles = (y) => { button('snd', 164, y, 22, 'ses', C.turkuaz, () => { G.save.sound = !G.save.sound; au.setOn(G.save.sound); G.store(); au.tick(3); }); button('hap', 236, y, 22, 'titre', C.turkuaz, () => { G.save.haptic = !G.save.haptic; G.store(); G.haptic.hit(0.7); }); };
   const drawResult = (s) => {
     const k = G.easeOutBack(clamp(app.pt * 2.2, 0, 1)), n = s.stars(), un = vis.unlock; shade(0.5 * Math.min(1, app.pt * 3)); btns.length = 0; ctx.save(); ctx.translate(0, (1 - k) * 500); const y = un ? 130 : 176; panel(y, un ? 420 : 320);
@@ -206,7 +222,7 @@
   };
 
   // Perde kapaliyken gorev karti
-  const drawIntro = () => { const Lv = app.sim.L, k = clamp(app.pt * 3, 0, 1) * (app.phase === 'intro' ? 1 : 1 - clamp(app.pt * 5, 0, 1)); if (k <= 0) return; ctx.globalAlpha = k; const y = 270; E(A.rgba('#ffd98a', 0.2), 200, y, 118, 118, { w: 0, g: 0 }); E(W.THEME[0].wall, 200, y, 92, 92, { w: 4 }); ring(200, y, 84, 40, 1.8, 0, TAU, C.kirmizi); A.itemIn(Lv.item, 200, y + sin(T * 2) * 3, 62, T); const ls = A.wrap(Lv.is, 330, 36); ls.forEach((l, i) => A.text(l, 200, y + 146 + i * 38, 36, C.krem, { k: A.INK, w: 6 })); A.text(`${G.ACTS[actOf(app.idx)].ad}, ${G.ACTS[actOf(app.idx)].alt.toLocaleLowerCase('tr')}`, 200, y - 122, 18, C.safran, { f: 'b', k: A.INK, w: 4 }); ctx.globalAlpha = 1; };
+  const drawIntro = () => { const Lv = app.sim.L, k = clamp(app.pt * 3, 0, 1) * (app.phase === 'intro' ? 1 : 1 - clamp(app.pt * 5, 0, 1)); if (k <= 0) return; ctx.globalAlpha = k; const y = 270; E(A.rgba('#ffd98a', 0.2), 200, y, 118, 118, { w: 0, g: 0 }); E(W.THEME[0].wall, 200, y, 92, 92, { w: 4 }); ring(200, y, 84, 40, 1.8, 0, TAU, C.kirmizi); A.itemIn(Lv.item, 200, y + sin(T * 2) * 3, 62, T); const ls = A.wrap(Lv.is, 330, 36); ls.forEach((l, i) => A.text(l, 200, y + 146 + i * 38, 36, C.krem, { k: A.INK, w: 6 })); A.text(app.duty ? `Gece nöbeti, ${app.duty.n + 1}. eşya` : `${G.ACTS[actOf(app.idx)].ad}, ${G.ACTS[actOf(app.idx)].alt.toLocaleLowerCase('tr')}`, 200, y - 122, 18, C.safran, { f: 'b', k: A.INK, w: 4 }); ctx.globalAlpha = 1; };
 
   // --- Uyanma sahnesi ---
   const balloon = (text, y, k, tail) => { const ls = A.wrap(text, 270, 25), h = ls.length * 28 + 34; J(200, y, 0, () => { S(A.rgba('#1b0c10', 0.35), `M-150 5H150V${h + 5}H-150Z`, { w: 0 }); ctx.beginPath(); ctx.roundRect(-154, 0, 308, h, 20); ctx.fillStyle = '#fff3d6'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = A.INK; ctx.stroke(); S('#fff3d6', `M${tail - 14} ${h - 2}L${tail + 6} ${h + 26}L${tail + 16} ${h - 2}`, { w: 3, g: 0 }); ctx.fillStyle = '#fff3d6'; ctx.fillRect(tail - 14, h - 6, 30, 6); ls.forEach((l, i) => A.text(l, 0, 34 + i * 28, 25, A.INK)); }, k); return h; };
@@ -219,8 +235,9 @@
     if (kind === 'terlik' && t > 1.0) { const u = clamp((t - 1.0) / 0.42, 0, 1); if (u < 1) J(lerp(300, 210, u), lerp(260, 330, u) - sin(u * Math.PI) * 90, u * 14, D.terlik, lerp(1.2, 6, u * u)); else { const f = t - 1.42; if (!app.hitT) { app.hitT = 1; au.splat(); G.haptic.hit(1, 0.4); shake = 1; } J(205, 345 + f * f * 150, 0.5, D.terlik, 6); } }
     if (app.spoke && t > 0.5) balloon(app.rx.text, Math.max(topY() + 14, 34), G.easeOutBack(clamp((t - 0.5) * 3.4, 0, 1)), 40);
     if (!app.spoke && t > 0.5) { app.spoke = true; au.speak(app.rx.text, kind === 'uyukla' ? 0.4 : 1); if (kind === 'takke' || kind === 'halay' || kind === 'asker') au.boing(); if (kind === 'terlik') au.whoosh(); }
+    if (app.duty && t > 0.9) { const d = app.duty, k = G.easeOutBack(clamp((t - 0.9) * 3, 0, 1)), y = botY() - 158; J(200, y, 0, () => { R('#7a1d24', -112, -25, 224, 50, 14, { w: 3 }); dots(-96, -18, 96, -18, 18, 1.2); dots(-96, 18, 96, 18, 18, 1.2); A.text(d.rec ? `Yeni rekor: ${d.n} eşya!` : `${d.n} eşya, rekor ${G.save.duty}`, 0, 8, 23, d.rec ? C.safran : C.krem, { k: A.INK, w: 4 }); }, k); }
     if (kind === 'uyukla' && t > 2.7 && (app.rs || 0) < T) { app.rs = T + 2.42; au.snore(1.2, 1, 0.9); }
-    if (t > 1.1) { const k = G.easeOut(clamp((t - 1.1) * 3, 0, 1)), y = botY() - 62 + (1 - k) * 160; button('ret', 200, y, 38, 'tekrar', C.yesil, () => go(() => start(app.idx))); button('map', 300, y + 6, 26, 'harita', C.mor, () => go(() => { setScr('map'); toCurrent(); })); button('def', 100, y + 6, 26, 'defter', C.civit, () => go(() => { app.tab = 1; setScr('book'); })); }
+    if (t > 1.1) { const k = G.easeOut(clamp((t - 1.1) * 3, 0, 1)), y = botY() - 62 + (1 - k) * 160; button('ret', 200, y, 38, 'tekrar', C.yesil, () => go(again)); button('map', 300, y + 6, 26, 'harita', C.mor, () => go(() => { setScr('map'); toCurrent(); })); button('def', 100, y + 6, 26, 'defter', C.civit, () => go(() => { app.tab = 1; setScr('book'); })); }
   };
   // --- Final: dede fili gorur ---
   const END = [[0.8, 'Hımm...'], [3.4, 'Ha, sen miydin?'], [6.2, 'Kapıyı kapat, uyuyoruz.']];
@@ -255,7 +272,7 @@
   const bg = (act) => { const T_ = W.THEME[act]; ctx.fillStyle = T_.deep; ctx.fillRect(-v.side - 2, -v.top - 2, 404 + v.side * 2, 704 + v.top + v.bot); };
   const header = (title, back) => { const y = -v.top - 2, h = headH(); ctx.fillStyle = '#5a1420'; ctx.fillRect(-v.side - 2, y, 404 + v.side * 2, h); dots(-v.side + 6, y + h - 8, 394 + v.side, y + h - 8, Math.round((400 + v.side * 2) / 11), 1.8, C.safran); seg(-v.side - 2, y + h, 402 + v.side, y + h, A.INK, 4); A.text(title, 200, y + h - 25, 32, C.krem, { k: A.INK, w: 5 }); button('back', 34, y + h - 35, 20, 'geri', C.mor, back); };
   const drawMap = () => {
-    bg(0); const y0 = -v.top + headH() - scroll; scrollMax = 4 * ACT_H + 30 - (700 + v.bot + v.top - headH());
+    bg(0); const y0 = -v.top + headH() - scroll; scrollMax = 4 * ACT_H + 172 - (700 + v.bot + v.top - headH());
     for (let a = 0; a < 4; a++) {
       const y = y0 + a * ACT_H + 14, T_ = W.THEME[a], open = unlocked(a * 6); if (y > 720 + v.bot || y < -v.top - ACT_H) continue;
       const g = ctx.createRadialGradient(200, y + 150, 20, 200, y + 150, 230); g.addColorStop(0, open ? T_.hi : A.mix(T_.wall, T_.edge, 0.7)); g.addColorStop(0.65, open ? T_.wall : A.mix(T_.wall, T_.deep, 0.8)); g.addColorStop(1, open ? T_.low : T_.deep); ctx.beginPath(); ctx.roundRect(12, y, 376, ACT_H - 18, 18); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = A.INK; ctx.stroke(); A.glow = T_.glow; dots(28, y + 9, 372, y + 9, 34, 1.5, open ? C.kirmizi : A.rgba('#ffe7a8', 0.2)); dots(28, y + ACT_H - 27, 372, y + ACT_H - 27, 34, 1.5, open ? C.kirmizi : A.rgba('#ffe7a8', 0.2));
@@ -263,6 +280,7 @@
       for (let k = 0; k < 6; k++) { const i = a * 6 + k, x = 76 + (k % 3) * 124, yy = y + 112 + Math.floor(k / 3) * 120, un = unlocked(i), done = G.save.stars[i], cu = un && !done, p = press && press.btn === 'l' + i ? 0.93 : 1; if (un) btns.push({ id: 'l' + i, x, y: yy, w: 108, h: 108, clip: headH() - v.top, fn: () => { au.tick(k); go(() => start(i)); } });
         J(x, yy, 0, () => { if (cu) { ctx.globalAlpha = 0.5 + 0.3 * sin(T * 4); E(C.krem, 0, -4, 52, 52, { w: 0, g: 0 }); ctx.globalAlpha = 1; } A.scallop(un ? (done ? A.mix(T_.edge, C.kirmizi, 0.35) : C.nar) : A.rgba('#1b0c10', 0.45), 0, -4, 43, 22, 1.8, { w: 2.6, g: un ? undefined : 0 }); if (un) { E('#ffe3a0', 0, -4, 34, 34, { w: 1.8 }); ring(0, -4, 38.6, 24, 1.1); } ctx.drawImage(thumb(G.LEVELS[i].item, !un), -34, -38, 68, 68); if (un) stars(0, 43, 9.5, done || 0); }, p); }
     }
+    { const y = y0 + 4 * ACT_H + 14, on = G.save.stars[5] > 0; if (y < 720 + v.bot) { R(on ? '#28346e' : '#1a1024', 12, y, 376, 132, 18, { w: 3, g: on ? [200, y + 66, 210] : 0 }); A.glow = on ? '#ffe2a0' : 'rgba(255,231,168,.2)'; dots(28, y + 9, 372, y + 9, 34, 1.5); dots(28, y + 123, 372, y + 123, 34, 1.5); if (on) { E('#ffe2a0', 70, y + 66, 32, 32, { w: 2.4 }); E('#28346e', 58, y + 60, 27, 27, { w: 0, g: 0 }); J(76, y + 72, -0.2, () => D.head(T, { open: 0, puff: 0.5 + 0.5 * sin(T * 1.5) }), 0.72); } A.text('Gece Nöbeti', 116, y + 50, 32, on ? C.krem : A.rgba('#f6deac', 0.45), { a: 'left', k: A.INK, w: 5 }); if (on) { A.text('Eşya bitmez, uyku tek.', 116, y + 74, 17, C.krem, { a: 'left', f: 'b' }); A.text(`Rekor ${G.save.duty} eşya`, 116, y + 101, 20, C.safran, { a: 'left' }); button('duty', 336, y + 72, 27, 'oyna', C.yesil, () => go(() => duty())); btns[btns.length - 1].clip = headH() - v.top; } else A.text('Papağanı çıkarınca açılır.', 116, y + 80, 17, A.rgba('#f6deac', 0.6), { a: 'left', f: 'b' }); } }
     A.glow = '#ffe7a8'; header('Perdeler', () => go(() => setScr('title'))); const y = -v.top + headH() - 37; A.star(C.safran, 326, y, 10, { w: 2 }); A.text(`${total()}/72`, 340, y + 7, 19, C.krem, { a: 'left' });
   };
 
@@ -280,8 +298,8 @@
   cv.addEventListener('pointerdown', (e) => { e.preventDefault(); if (press) return; au.init(); const [x, y] = toWorld(e.clientX, e.clientY); try { cv.setPointerCapture(e.pointerId); } catch (er) { /* sentetik olay */ } press = { id: e.pointerId, x, y, sx: x, sy: y, btn: null, moved: 0 }; if (curCb) return; const b = hitBtn(x, y); if (b) { press.btn = b.id; return; } if (app.scr === 'play') { if (app.phase === 'intro') app.pt = Math.max(app.pt, 1.6); else if (app.phase === 'play' && !app.paused) { press.game = app.sim.down(x, y) === 'item'; onEvents(app.sim); } } });
   cv.addEventListener('pointermove', (e) => { if (!press || e.pointerId !== press.id) return; const [x, y] = toWorld(e.clientX, e.clientY), dx = x - press.x, dy = y - press.y; press.x = x; press.y = y; press.moved += Math.hypot(dx, dy); if (press.game && app.phase === 'play' && !app.paused) app.sim.move(dx, dy); else if ((app.scr === 'map' || app.scr === 'book') && !press.game) { if (press.moved > 9) { press.btn = null; scroll -= dy; scrollV = -dy * 60; } } });
   const end = (e) => { if (!press || e.pointerId !== press.id) return; const p = press; press = null; if (p.game && app.sim) app.sim.up(); if (p.btn && e.type === 'pointerup' && !curCb) { const b = hitBtn(p.x, p.y); if (b && b.id === p.btn) { G.haptic.hit(0.35, 0.6); b.fn(); } } };
-  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('contextmenu', (e) => e.preventDefault()); document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
-  const sleep = () => { if (app.scr === 'play' && app.phase === 'play') { app.paused = true; app.sim.up(); } press = null; G.haptic.drag(0); au.suspend(); };
+  cv.addEventListener('pointerup', (e) => { au.init(); end(e); }); cv.addEventListener('pointercancel', end); cv.addEventListener('contextmenu', (e) => e.preventDefault()); document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+  const sleep = () => { if (app.scr === 'play' && app.phase === 'play') { app.paused = true; app.sim.up(); au.quiet(); } press = null; G.haptic.drag(0); au.suspend(); };
   document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : au.resume())); G.pause = sleep; G.resume = () => au.resume();
   addEventListener('resize', resize);
   // iOS guvenli alani sayfa acildiktan sonra bildirebilir ve 'resize' gondermez.
@@ -302,7 +320,7 @@
     ctx.setTransform(z, 0, 0, z, v.side * z, v.top * z); const e = cur < 0.5 ? 2 * cur * cur : 1 - Math.pow(2 - 2 * cur, 2) / 2, act = app.scr === 'play' ? actOf(app.idx) : 0; if (e > 0 || app.scr === 'play' || v.side > 20) W.curtain(v, e, T, act);
     if (app.scr === 'play' && (app.phase === 'intro' || (app.phase === 'play' && app.pt < 0.3)) && cur > 0.6) drawIntro();
   };
-  G.loadSave(); resize();
-  const boot = () => { resize(); if (globalThis.__UD_START__ >= 0) { start(globalThis.__UD_START__, 5); app.pt = 1.7; } G.native('ready', { info: `yazi tipi ${document.fonts.check('40px Rakkas', 'ş')} tuval ${cv.width}x${cv.height} guvenli ${Math.round(v.st * v.s)}` }); requestAnimationFrame(frame); };
+  G.loadSave(); resize(); if (globalThis.__UD_TEST__) G.tst = { vis, duty };
+  const boot = () => { resize(); if (G.hasNative()) au.init(); if (globalThis.__UD_START__ >= 0) { start(globalThis.__UD_START__, 5); app.pt = 1.7; } G.native('ready', { info: `yazi tipi ${document.fonts.check('40px Rakkas', 'ş')} tuval ${cv.width}x${cv.height} guvenli ${Math.round(v.st * v.s)}` }); requestAnimationFrame(frame); };
   Promise.race([Promise.all([document.fonts.load('40px Rakkas', 'Uyandırma ş'), document.fonts.load('800 20px "Alegreya Sans"', 'Sessizlik ş')]), new Promise((r) => setTimeout(r, 1500))]).then(boot, boot);
 })();

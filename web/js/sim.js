@@ -4,17 +4,17 @@
   const FLOOR = { x0: 8, x1: 392, y0: 168, y1: 692 };
   const STILL = 14;           // dede bakarken izin verilen hiz
   // Agir esyada yildiz esikleri biraz genisler: atalet oyuncunun sucu degil.
-  G.starLimits = (mass) => { const e = Math.max(0, mass - 1) * 0.055; return [0.3 + e, 0.8 + e * 1.4]; };
+  G.starLimits = (mass, two) => { const e = Math.max(0, mass - 1) * 0.055, k = two ? 1.6 : 1; return [(0.3 + e) * k, (0.8 + e * 1.4) * k]; };
 
   class Sim {
-    constructor(idx, seed) {
-      const L = (this.L = G.LEVELS[idx]);
+    constructor(idx, seed, level, wake) {
+      const L = (this.L = level || G.LEVELS[idx]); this.part = 0; this.gust = 0; this.windy = L.p.some((p) => p[0] === 'ruzgar');
       this.idx = idx; this.rand = G.rng(seed || idx * 7919 + 17);
       this.it = Object.assign({ id: L.item }, G.ITEMS[L.item]);
       this.x = L.s[0]; this.y = L.s[1]; this.vx = this.vy = 0;
       this.tx = this.x; this.ty = this.y;
       this.held = false; this.t = 0; this.started = false;
-      this.speed = 0; this.noise = 0; this.mask = 0; this.wake = 0; this.total = 0;
+      this.speed = 0; this.noise = 0; this.mask = 0; this.wake = wake || 0; this.total = 0;
       this.tilt = 0; this.tiltV = 0; this.mood = 0; this.moodCd = 0; this.surf = null;
       this.dream = G.DREAMS[L.dream];
       this.phase = 0.86; this.P = this.dream.P; this.amp = 1;
@@ -109,14 +109,17 @@
     stepItem(dt) {
       const it = this.it, w = 15 / Math.sqrt(it.mass);
       let k = w * w, c = 2 * w * 0.95, sx = 1;
-      this.surf = null;
-      for (const p of this.L.p) if (this.x > p[1] && this.x < p[1] + p[3] && this.y > p[2] && this.y < p[2] + p[4]) this.surf = p[0];
+      this.surf = null; let wind = 0;
+      // Esinti dalga dalga gelir; dede bakarken diner ki donmak mumkun olsun.
+      this.gust = this.state === 'sleep' ? Math.max(0, Math.sin(this.t * 1.5)) : Math.max(0, this.gust - dt * 5);
+      for (const p of this.L.p) if (this.x > p[1] && this.x < p[1] + p[3] && this.y > p[2] && this.y < p[2] + p[4]) { if (p[0] === 'ruzgar') wind = p[5] * this.gust; else this.surf = p[0]; }
       if (this.surf === 'su') { k *= 0.4; c *= 0.36; sx = 0.8; }
       else if (this.surf === 'hali') sx = 0.45;
       else if (this.surf === 'gicir') sx = 2.5;
       if (!this.held && this.surf !== 'su') { this.tx = lerp(this.tx, this.x, 1 - Math.exp(-14 * dt)); this.ty = lerp(this.ty, this.y, 1 - Math.exp(-14 * dt)); }
       let ax = (this.tx - this.x) * k - this.vx * c, ay = (this.ty - this.y) * k - this.vy * c;
       if (it.lift && this.held) ay -= 260;
+      ax += wind * (it.lift ? 2600 : 1500) / it.mass;
       this.vx += ax * dt; this.vy += ay * dt;
       this.x += this.vx * dt; this.y += this.vy * dt;
       this.collide();
@@ -204,9 +207,12 @@
         if (this.flash >= 0) { this.flash += dt; if (this.flash > 1.1) { this.flash = -1; this.thunder = 2.6; this.nextStorm = 11 + this.rand() * 8; this.emit('thunder'); } }
       }
       if (this.wake >= 1) { this.wake = 1; this.done = 'wake'; this.emit('wake'); }
-      else if (dist(this.x, this.y, this.L.g[0], this.L.g[1]) < 24 && this.speed < 60) { this.done = 'win'; this.emit('win'); }
+      else if (dist(this.x, this.y, this.L.g[0], this.L.g[1]) < 24 && this.speed < 60) {
+        if (this.L.s2 && !this.part) { this.part = 1; [this.x, this.y] = [this.tx, this.ty] = this.L.s2; this.vx = this.vy = this.speed = this.noise = this.tilt = this.tiltV = 0; this.held = false; this.emit('part'); }
+        else { this.done = 'win'; this.emit('win'); }
+      }
     }
-    stars() { const [a, b] = G.starLimits(this.it.mass); return this.total < a ? 3 : this.total < b ? 2 : 1; }
+    stars() { const [a, b] = G.starLimits(this.it.mass, this.L.s2); return this.total < a ? 3 : this.total < b ? 2 : 1; }
     silence() { return Math.round(100 * clamp(1 - this.total / 2, 0.05, 1)); }
   }
   G.Sim = Sim; G.FLOOR = FLOOR; G.STILL = STILL;

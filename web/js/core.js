@@ -17,7 +17,7 @@
 
   // Kayit: iOS'ta kabuk UserDefaults'tan enjekte eder, webde localStorage kullanilir.
   const KEY = 'uyandirma-dedeyi-1';
-  const fresh = () => ({ stars: {}, best: {}, seen: [], bag: [], sound: true, haptic: true, ended: false, fails: 0 });
+  const fresh = () => ({ stars: {}, best: {}, seen: [], bag: [], sound: true, haptic: true, ended: false, fails: 0, duty: 0 });
   G.save = fresh();
   G.loadSave = () => {
     let raw = null;
@@ -35,7 +35,7 @@
   G.native = (type, data) => { if (G.hasNative()) webkit.messageHandlers.dede.postMessage(Object.assign({ type }, data)); };
 
   // Titresim. Yerelde Core Haptics, webde (destek varsa) navigator.vibrate.
-  addEventListener('error', (e) => G.native('error', { info: `${e.message} ${e.filename}:${e.lineno}` }));
+  if (globalThis.addEventListener) addEventListener('error', (e) => G.native('error', { info: `${e.message} ${e.filename}:${e.lineno}` }));
   let lastCont = 0, lastContT = 0;
   G.haptic = {
     hit(i, sharp = 0.5) {

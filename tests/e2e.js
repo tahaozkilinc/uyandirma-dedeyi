@@ -13,5 +13,8 @@ const { chromium } = require('playwright'), path = require('path');
   await drag([[70, 300], [70, 420], [280, 420]], 9); ok(await until("a.scr==='rx'", 5000), 'gurultu dedeyi uyandirir: ' + (await app('a.rx&&a.rx.text')));
   await p.waitForTimeout(1800); await p.mouse.click(195, 775); ok(await until("a.scr==='play'&&a.phase==='play'"), 'tekrar dugmesi');
   await p.reload(); await p.waitForTimeout(800); ok((await p.evaluate('G.save.stars[0]')) > 0 && (await p.evaluate('G.save.seen.length')) === 1, 'kayit yeniden yuklemede korunur');
+  await p.evaluate("G.start(7, 3)"); ok(await until("a.phase==='play'"), 'cift tasima bolumu acilir'); await p.evaluate("{const s=G.app.sim;s.x=s.tx=s.L.g[0];s.y=s.ty=s.L.g[1]}"); ok(await until("s.part===1&&!s.done"), 'ilk kavanozdan sonra ikincisi gelir');
+  await p.evaluate("G.save.stars[5]=1;G.startDuty()"); for (let n = 0; n < 3; n++) { await until("a.phase==='play'&&!s.done"); await p.evaluate("{const s=G.app.sim;s.part=1;s.x=s.tx=s.L.g[0];s.y=s.ty=s.L.g[1];s.vx=s.vy=0}"); await until('a.duty.n===' + (n + 1)); } ok((await app('a.duty.n')) === 3 && (await app('G.save.duty')) === 3, 'gece nobeti art arda akar, rekor yazilir'); ok((await app('Object.keys(G.save.stars).length')) === 2, 'nobet bolum yildizlarini bozmaz');
+  await until("a.phase==='play'&&!s.done"); await p.mouse.click(32, 28); ok(await until('a.paused'), 'mola dugmesi');
   ok(!errs.length, 'konsol hatasi yok ' + errs.slice(0, 2)); await b.close();
 })();

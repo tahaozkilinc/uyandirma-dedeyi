@@ -1,0 +1,40 @@
+name: App Store'a yukle
+# Mac gerektirmez. Actions sekmesinden elle calistirilir; TestFlight'a yukler, incelemeye GONDERMEZ.
+# Gerekli depo sirlari: TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (.p8 dosyasinin tum icerigi)
+on:
+  workflow_dispatch:
+    inputs:
+      surum: { description: "Surum numarasi", required: true, default: "1.0" }
+permissions:
+  contents: read
+jobs:
+  yukle:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      TEAM_ID: ${{ secrets.TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      SURUM: ${{ inputs.surum }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Sirlari denetle
+        run: |
+          for v in TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!v}" ] || { echo "::error::$v sirri eksik"; exit 1; }; done
+          [[ "$SURUM" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::Surum 1.0 bicimde olmali"; exit 1; }
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/anahtar.p8")
+      - name: Arsivle ve yukle
+        run: |
+          set -o pipefail
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/anahtar.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project ios/UyandirmaDedeyi.xcodeproj -scheme UyandirmaDedeyi -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/oyun" "${AUTH[@]}" DEVELOPMENT_TEAM="$TEAM_ID" MARKETING_VERSION="$SURUM" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive | tail -40
+          cat > "$RUNNER_TEMP/ayar.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$TEAM_ID</string></dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/oyun.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/ayar.plist" -exportPath "$RUNNER_TEMP/cikti" "${AUTH[@]}" | tail -40
+      - name: Anahtari sil
+        if: always()
+        run: rm -f "$RUNNER_TEMP/anahtar.p8"

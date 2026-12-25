@@ -53,7 +53,7 @@
   const clock = (x, y) => { E(C.kahve, x, y, 25, 25); E(C.krem, x, y, 19, 19, { w: 1.6 }); ring(x, y, 15, 12, 1.3, 0, TAU, C.koyu); A.star(C.safran, x, y - 28, 6, { w: 1.4 }); };
   const shelf = (x, y, w) => { R(C.kahve, x, y, w, 9, 2); dots(x + 6, y + 4.5, x + w - 6, y + 4.5, Math.round(w / 9), 1.2); for (const q of [x + 14, x + w - 14]) S(C.kahve, `M${q - 5} ${y + 9}h10l-5 14Z`, { w: 1.6 }); };
   const patch = ([k, x, y, w, h], T) => {
-    const c = A.c;
+    const c = A.c; if (k === 'ruzgar') return;
     if (k === 'hali') {
       c.save(); R(C.kirmizi, x, y, w, h, 4, { w: 2.2, g: [x + w / 2, y + h / 2, Math.max(w, h) * 0.7] }); R(C.civit, x + 7, y + 7, w - 14, h - 14, 2, { w: 1.4, g: [x + w / 2, y + h / 2, Math.max(w, h) * 0.6] }); R(C.kirmizi, x + 15, y + 15, w - 30, h - 30, 2, { w: 1.4 });
       dots(x + 11, y + 11, x + w - 11, y + 11, Math.round(w / 8), 1.3); dots(x + 11, y + h - 11, x + w - 11, y + h - 11, Math.round(w / 8), 1.3); dots(x + 11, y + 19, x + 11, y + h - 19, Math.round(h / 8), 1.3); dots(x + w - 11, y + 19, x + w - 11, y + h - 19, Math.round(h / 8), 1.3);
@@ -84,6 +84,8 @@
     paravan: (t, o) => { const n = Math.max(3, Math.round(o.w / 38)), q = o.w / n; for (let i = 0; i < n; i++) { const x = -o.w / 2 + i * q, a = i % 2 ? 4 : 0; S(i % 2 ? C.mor : C.kirmizi, `M${x} ${-a}V${-52 - a}Q${x + q / 2} ${-68 - a} ${x + q} ${-52 - (4 - a)}V${-(4 - a)}Z`, { g: [x + q / 2, -32, q] }); A.rosette(x + q / 2, -40, 7.5); L(`M${x + 7} ${-10 - 2}H${x + q - 7}V-24H${x + 7}Z`, A.INK, 1); dots(x + 9, -18, x + q - 9, -18, 4, 1.4); } for (let i = 0; i <= n; i++) { const x = -o.w / 2 + i * q; seg(x, 0, x, -54, A.INK, 4.4); seg(x, -2, x, -53, C.safran, 1.8); dot(x, -57, 3, C.safran); } },
   };
   W.prop = (o, t) => J(o.x, o.y, o.hit * sin(t * 30) * 0.13 * (o.w ? 0.25 : 1), () => { E('rgba(27,12,16,.28)', 0, 0, (o.w ? o.w / 2 : o.r) + 5, 6, { w: 0, g: 0 }); P[o.k](t, o); });
+  // Esinti: kagit kesme kivrimlar ve savrulan yapraklar
+  W.wind = ([, x, y, w, h, d], t, g) => { const c = A.c; for (let i = 0; i < 5; i++) { const u = ((t * 0.42 + i * 0.37) % 1), X = d > 0 ? x + u * w : x + w - u * w, Y = y + h * (0.12 + 0.19 * i) + sin(t * 2 + i) * 4; c.globalAlpha = (0.16 + g * 0.8) * sin(u * Math.PI); L(`M${(X - 26 * d).toFixed(1)} ${Y.toFixed(1)}q${13 * d} -5 ${26 * d} 0q${9 * d} 3 ${8 * d} -5q${-2 * d} -6 ${-8 * d} -2`, '#fff3d6', 2.6); if (i % 2) J(X + 20 * d, Y + 12, t * 4 + i, () => S(C.nar, 'M-6 0Q0 -6 6 0Q0 5 -6 0Z', { w: 1.3 })); } c.globalAlpha = 1; };
   W.duck = (d, t) => J(d.x, d.y, 0, () => { S(C.safran, 'M-12 -8Q-10 0 0 0Q12 0 10 -7Q8 -10 4 -9Q8 -20 -1 -20Q-8 -19 -5 -10Q-8 -8 -12 -8Z', { g: [0, -9, 13], w: 1.7 }); S(C.nar, 'M-7 -15l-6 2 6 2Z', { w: 1.3 }); dot(-2, -15, 1.4, A.INK); }, 1 + d.sq * 0.25, 1 - d.sq * 0.35);
 
   // Ruyalar: -40..40 x -26..26 icinde minik sahneler
@@ -118,7 +120,7 @@
   // Isik: perdeye vuran lamba. Tum figurlerin uzerine carpim olarak biner.
   W.light = (v, act, o) => {
     const c = A.c, T = W.THEME[act], x0 = -v.side - 2, y0 = -v.top - 2, w = 404 + 2 * v.side, h = 704 + v.top + v.bot, fl = 1 + sin(o.t * 11) * 0.012 + sin(o.t * 5.3) * 0.015;
-    c.save(); c.globalCompositeOperation = 'multiply'; let g = c.createRadialGradient(o.x, o.y, 40, o.x, o.y, 610 * fl * (1 - o.dim * 0.36)); g.addColorStop(0, '#ffffff'); g.addColorStop(0.42, A.mix('#fff3dd', T.edge, 0.12 + o.dim * 0.25)); g.addColorStop(0.8, A.mix(T.edge, '#ffffff', 0.22 - o.dim * 0.1)); g.addColorStop(1, T.edge); c.fillStyle = g; c.fillRect(x0, y0, w, h);
+    c.save(); c.globalCompositeOperation = 'multiply'; let g = c.createRadialGradient(o.x, o.y, 40, o.x, o.y, lerp(610, 265, o.dark || 0) * fl * (1 - o.dim * (o.dark ? 0.1 : 0.36))); g.addColorStop(0, '#ffffff'); g.addColorStop(0.42, A.mix('#fff3dd', T.edge, 0.12 + o.dim * 0.25)); g.addColorStop(0.8, A.mix(T.edge, '#ffffff', 0.22 - o.dim * 0.1)); g.addColorStop(1, o.dark ? A.mix(T.edge, '#17152f', Math.round(o.dark * 20) / 20) : T.edge); c.fillStyle = g; c.fillRect(x0, y0, w, h);
     c.globalCompositeOperation = 'screen'; g = c.createRadialGradient(o.x, o.y, 0, o.x, o.y, 260 * fl); g.addColorStop(0, A.rgba(act === 3 ? '#ffb347' : T.hi, 0.28 * (1 - o.dim))); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x0, y0, w, h);
     if (o.red > 0.01) { g = c.createRadialGradient(200, 300, 160, 200, 300, 520); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(226,40,20,${0.55 * o.red})`); c.fillStyle = g; c.fillRect(x0, y0, w, h); }
     if (o.flash > 0) { c.fillStyle = `rgba(200,215,255,${o.flash * 0.6})`; c.fillRect(x0, y0, w, h); }

@@ -35,7 +35,7 @@
   const HZ = [0, 1, 4, 5, 7, 8, 10], note = (i, root = 146.83) => { const o = Math.floor(i / 7), k = ((i % 7) + 7) % 7; return root * Math.pow(2, o + HZ[k] / 12); };
 
   // --- Surekli donguler ---
-  let dragG, dragF, drag2G, creakG, creakO, creakF, tensG, heartT = 0, roomG, hushG, rainG;
+  let dragG, dragF, drag2G, creakG, creakO, creakF, tensG, heartT = 0, roomG, windG, rainG;
   const loops = () => {
     const nl = (buf) => { const s = x.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; };
     dragG = gain(0); dragF = filt('bandpass', 500, 0.8); chain(nl(noiseBuf), dragF, dragG, sfx);
@@ -44,6 +44,7 @@
     // Gerilim: yakin aralikli iki alcak ses + dalgalanma
     tensG = gain(0); const tf = filt('lowpass', 420, 2); tf.connect(tensG); tensG.connect(master); for (const f of [73.4, 77.8, 110.2]) { const o = x.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; const g = gain(0.33); chain(o, g, tf); o.start(); }
     roomG = gain(0); chain(nl(brownBuf), filt('lowpass', 300, 0.3), roomG, amb);
+    windG = gain(0); chain(nl(noiseBuf), filt('bandpass', 520, 1.6), windG, sfx);
     rainG = gain(0); chain(nl(noiseBuf), filt('highpass', 2400, 0.3), filt('lowpass', 7000, 0.3), rainG, amb);
   };
   const to = (p, v, k = 0.05) => p.setTargetAtTime(v, now(), k);
@@ -64,6 +65,8 @@
     stepAcc += sp * dt; const stride = it.walk ? 30 : it.wobble ? 26 : 1e9;
     if (stepAcc > stride && live) { stepAcc = 0; const v = clamp(sp / 220, 0.03, 0.6); it.walk ? (tone(now(), it.mass > 3 ? 70 : 190, 0.09, v * 0.7, 'sine', it.mass > 3 ? 42 : 90), nz(now(), 0.03, 1400, 1, v * 0.18)) : tone(now(), it.id === 'cay' ? 3100 + Math.random() * 500 : it.id === 'boysaati' ? 700 : 2100 + Math.random() * 400, 0.1, v * 0.13); }
   };
+  U.quiet = () => { if (!U.on) return; for (const g of [dragG, drag2G, creakG, tensG, windG]) to(g.gain, 0, 0.03); };
+  U.wind = (v) => { if (U.on) to(windG.gain, v * 0.16, 0.15); };
   U.tension = (wake, state) => { if (!U.on) return; to(tensG.gain, state === 'sleep' ? Math.max(0, wake - 0.35) * 0.16 : 0.085 + wake * 0.09, state === 'sleep' ? 0.4 : 0.12); };
   U.heart = (dt, rate, v) => { if (!U.on || v < 0.02) return false; heartT -= dt; if (heartT <= 0) { heartT = 60 / rate; const t = now(); tone(t, 98, 0.13, v * 0.6, 'triangle', 48); tone(t + 0.16, 84, 0.15, v * 0.42, 'triangle', 42); return true; } return false; };
 

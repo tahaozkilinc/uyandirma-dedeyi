@@ -1,4 +1,5 @@
 import AVFoundation
+import StoreKit
 import UIKit
 import WebKit
 
@@ -73,6 +74,11 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
         case "hit": haptics.hit(intensity: number("i"), sharpness: number("s"))
         case "drag": haptics.drag(number("i"))
         case "save": if let data = body["data"] as? String { UserDefaults.standard.set(data, forKey: Self.saveKey) }
+        case "degerlendir":
+            // Ilk perde bitince, kutlamadan sonra; gosterip gostermeyecegine iOS karar verir.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+                if let scene = self?.view.window?.windowScene { SKStoreReviewController.requestReview(in: scene) }
+            }
         case "ready": UIView.animate(withDuration: 0.25) { self.webView.alpha = 1 }
         default: break
         }

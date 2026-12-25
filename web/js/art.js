@@ -42,6 +42,7 @@
   A.scallop = (col, x, y, r, n, k, o) => { c.beginPath(); for (let i = 0; i <= n * 6; i++) { const a = i / (n * 6) * TAU, q = r + Math.cos(a * n) * k; c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); finish(col, null, o, [x, y, r * 1.15]); };
   A.text = (s, x, y, size, col, o = {}) => {
     c.font = `${o.f === 'b' ? '800 ' : ''}${size}px ${o.f === 'b' ? 'Alegreya Sans' : 'Rakkas'}, Georgia, serif`; c.textAlign = o.a || 'center'; c.textBaseline = o.base || 'alphabetic';
+    if (o.k && o.f === 'b') s = s.replace(/ /g, '\u2004');   // kontur dar boslugu yutmasin
     if (o.k) { c.lineWidth = o.w || size * 0.16; c.strokeStyle = o.k; c.lineJoin = 'round'; c.strokeText(s, x, y); }
     c.fillStyle = col; c.fillText(s, x, y);
   };
