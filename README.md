@@ -14,3 +14,14 @@ Testler (son üçü Playwright ister):
     node tests/ikon.js     # uygulama ikonunu yeniden üretir
 
 Yazı tipleri Rakkas ve Alegreya Sans, SIL Open Font License ile dağıtılır (`web/fonts/`). Diğer tüm çizim ve sesler bu depodaki kodla üretilir.
+
+## Yayın
+
+App Store için gereken her şey `magaza/` klasöründe:
+
+- `yayin-rehberi.pdf`: adım adım yayın rehberi (kaynağı `rehber.html`)
+- `metinler.txt`: mağaza metinleri
+- `ekran/`: iPhone 6.9", iPhone 6.3" ve iPad 13" görselleri (`node magaza/uret.js` ile yenilenir)
+- `site/index.html`: gizlilik ve destek sayfası (iletişim adresi doldurulmalı)
+
+Yükleme: Actions sekmesindeki "App Store'a yukle" akışı.

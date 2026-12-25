@@ -28,7 +28,8 @@ jobs:
         run: |
           set -o pipefail
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/anahtar.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-          xcodebuild -project ios/UyandirmaDedeyi.xcodeproj -scheme UyandirmaDedeyi -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/oyun" "${AUTH[@]}" DEVELOPMENT_TEAM="$TEAM_ID" MARKETING_VERSION="$SURUM" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive | tail -40
+          # Arsiv imzasiz alinir (kayitli cihaz istemesin), dagitim imzasi yukleme adiminda atilir.
+          xcodebuild -project ios/UyandirmaDedeyi.xcodeproj -scheme UyandirmaDedeyi -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/oyun" CODE_SIGNING_ALLOWED=NO MARKETING_VERSION="$SURUM" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive | tail -40
           cat > "$RUNNER_TEMP/ayar.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

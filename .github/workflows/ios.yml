@@ -24,6 +24,8 @@ jobs:
           xcodebuild -project ios/UyandirmaDedeyi.xcodeproj -scheme UyandirmaDedeyi -destination generic/platform=iOS -archivePath "$PWD/build/oyun" CODE_SIGNING_ALLOWED=NO archive | tail -5
           P=build/oyun.xcarchive/Products/Applications/UyandirmaDedeyi.app
           test -f "$P/web/index.html" && test -f "$P/PrivacyInfo.xcprivacy" && test -f "$P/Assets.car"
+          # Yukleme akisi arsivi imzasiz verir; aktarim bunu gecerli bir uygulama arsivi olarak tanimali
+          /usr/libexec/PlistBuddy -c 'Print ApplicationProperties:CFBundleIdentifier' build/oyun.xcarchive/Info.plist
           echo "::notice::Arsiv tamam: $(xcodebuild -version | tr '\n' ' ') SDK $(/usr/libexec/PlistBuddy -c 'Print DTSDKName' "$P/Info.plist") boyut $(du -sh "$P" | cut -f1)"
       - name: Calistir ve ekran goruntusu al
         run: |

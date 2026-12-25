@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Uyandırma Dedeyi: Yayın Rehberi</title><style>
+@font-face{font-family:R;src:url(../web/fonts/rakkas-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+0130-0131}
+@font-face{font-family:R;src:url(../web/fonts/rakkas-latin-ext-400-normal.woff2);unicode-range:U+0100-012F,U+0132-02BA}
+@page{size:A4;margin:20mm 19mm}body{font:10.6pt/1.5 "DejaVu Sans","Liberation Sans",sans-serif;color:#26151a}h1{font:400 32pt/1 R;color:#7a1d24;margin:0 0 6pt}h2{font:400 18pt/1.1 R;color:#7a1d24;margin:20pt 0 5pt;break-after:avoid}p,ul,ol{margin:5pt 0}li{margin:3pt 0}table{border-collapse:collapse;width:100%;margin:7pt 0}td,th{border-bottom:1px solid #d9c7a8;padding:5pt 6pt;text-align:left;vertical-align:top}th{background:#f7ecd6}tr{break-inside:avoid}code{font:9.4pt "DejaVu Sans Mono",monospace;background:#f7ecd6;padding:0 3pt}.k{background:#f7ecd6;padding:9pt 12pt;border-radius:6pt;break-inside:avoid}</style></head><body>
+<h1>Uyandırma Dedeyi</h1><p>App Store yayın rehberi</p>
+<p class="k"><b>Durum.</b> Oyun, simge, ekran görüntüleri ve mağaza metinleri depoda hazır. Senin yapman gerekenler: Apple hesabı, gizlilik sayfasını yayına koymak, gerçek iPhone'da denemek ve incelemeye göndermek. Yükleme akışı, Apple hesabı gerektiği için henüz hiç çalıştırılmadı; ilk denemede düzeltme isteyebilir.</p>
+<h2>1. Apple hesabı ve uygulama kaydı</h2><ol>
+<li>developer.apple.com üzerinden Apple Developer Program'a katıl (ücretli, yıllık üyelik).</li>
+<li>Certificates, Identifiers &amp; Profiles bölümünde yeni bir App ID aç. Paket kimliği: <code>com.uyandirmadedeyi.oyun</code>. Alınmışsa ya da değiştirmek istersen projedeki <code>PRODUCT_BUNDLE_IDENTIFIER</code> değerini de değiştir. İlk yüklemeden sonra kimlik değişmez.</li>
+<li>App Store Connect'te Apps, artı düğmesi, New App: platform iOS, ad "Uyandırma Dedeyi", birincil dil Türkçe, SKU <code>uyandirma-dedeyi</code>. Adın boşta olup olmadığı burada belli olur.</li></ol>
+<h2>2. Yükleme</h2>
+<p><b>A yolu, Mac olmadan (GitHub).</b></p><ol>
+<li>App Store Connect, Users and Access, Integrations, App Store Connect API: Admin yetkili bir anahtar oluştur, <code>.p8</code> dosyasını indir (yalnızca bir kez indirilebilir, kimseyle paylaşma).</li>
+<li>GitHub'da depo, Settings, Secrets and variables, Actions altına dört sır ekle:
+<table><tr><th>Sır</th><th>Nereden</th></tr><tr><td><code>TEAM_ID</code></td><td>developer.apple.com, Membership details</td></tr><tr><td><code>ASC_KEY_ID</code></td><td>API anahtarının Key ID değeri</td></tr><tr><td><code>ASC_ISSUER_ID</code></td><td>Aynı sayfadaki Issuer ID</td></tr><tr><td><code>ASC_KEY_P8</code></td><td>.p8 dosyasının bütün içeriği</td></tr></table></li>
+<li>Çalışma dalını <code>main</code> dalına al. GitHub elle çalıştırma düğmesini ancak bundan sonra gösterir.</li>
+<li>Actions, "App Store'a yukle", Run workflow, sürüm 1.0. Derleme TestFlight'a gider, incelemeye kendiliğinden gönderilmez.</li></ol>
+<p><b>B yolu, Mac ile.</b> <code>ios/UyandirmaDedeyi.xcodeproj</code> dosyasını Xcode 26 veya daha yenisiyle aç. Signing &amp; Capabilities bölümünde takımını seç. Hedefi "Any iOS Device" yap, Product, Archive, sonra Distribute App.</p>
+<h2>3. Gerçek iPhone'da dene</h2><p>TestFlight ile telefonuna kur. Titreşim, ses ve parmak hissi şimdiye kadar gerçek cihazda denenmedi; göndermeden önce şunlara bak:</p><ul>
+<li>İlk üç bölümü açıklama yapmadan başka birine oynat. Ne yapacağını kendisi anlıyor mu?</li>
+<li>Hızlandıkça titreşim artıyor, dede kıpırdayınca kalp atışı duyuluyor mu?</li>
+<li>Sessiz anahtarı açıkken, kulaklıkla ve telefon çalınca ses düzgün mü?</li>
+<li>Oyundan çıkıp dönünce mola ekranı geliyor, yıldızlar duruyor mu?</li>
+<li>17., 18. ve 24. bölümler ile Gece Nöbeti fazla zor mu? Simülasyonda en zorlular 17 ve 18 çıktı.</li></ul>
+<h2>4. Gizlilik ve destek sayfası</h2><p>Apple bir gizlilik politikası adresi ve bir destek adresi ister. Hazır sayfa: <code>magaza/site/index.html</code>. Önce içindeki <b>[ILETISIM E-POSTASI]</b> yerine herkese açık olmasını kabul ettiğin bir adres yaz, sonra herhangi bir barındırmaya koy. İki alan için de aynı adres kullanılabilir (gizlilik için sonuna <code>#gizlilik</code> ekle).</p>
+<h2>5. App Store Connect alanları</h2><table><tr><th>Alan</th><th>Değer</th></tr>
+<tr><td>Ad, alt başlık, tanıtım, anahtar kelimeler, açıklama</td><td><code>magaza/metinler.txt</code> dosyasından kopyala (karakter sınırları denetlendi)</td></tr>
+<tr><td>Ekran görüntüleri</td><td><code>magaza/ekran/iphone-6.9</code>, <code>iphone-6.3</code> ve <code>ipad-13</code>, 1'den 6'ya sırayla. Zorunlu iPhone boyutu Apple'ın sayfalarında farklı geçiyor, iki set de bu yüzden hazır.</td></tr>
+<tr><td>Kategori</td><td>Oyunlar; alt türler Bulmaca ve Gündelik (Casual)</td></tr>
+<tr><td>Uygulama gizliliği</td><td>Veri toplanmıyor (Data Not Collected)</td></tr>
+<tr><td>Yaş sınırı</td><td>Anketi kendin yanıtla. Reklam, satın alma, sohbet, kumar, web erişimi yok. Dedenin terlik fırlattığı komik sahneler var; çizgi film şiddeti sorusunda bunu göz önüne al.</td></tr>
+<tr><td>Şifreleme</td><td>Projede "kullanmıyor" olarak işaretli</td></tr>
+<tr><td>İçerik hakları</td><td>Üçüncü taraf içerik yalnızca iki açık lisanslı yazı tipi (OFL, metinleri <code>web/fonts</code> içinde)</td></tr>
+<tr><td>AB tacir durumu</td><td>Dijital Hizmetler Yasası beyanı hesap sahibinden istenir. Tacir isen iletişim bilgilerin AB'deki mağaza sayfasında görünür.</td></tr>
+<tr><td>Fiyat</td><td>Senin kararın. Oyunda reklam ve satın alma yok.</td></tr></table>
+<h2>6. İnceleme notu</h2><p class="k">The game is fully offline and needs no account. Drag anywhere on the screen, slowly, to move the glowing object to the dotted circle. Moving fast makes noise; when the meter fills, grandpa wakes up. Freeze while his eye is open. The endless mode at the bottom of the level map unlocks after level 6.</p>
+<h2>7. Gönder</h2><p>Yüklenen derlemeyi sürüme ekle, "Add for Review", ardından gönder. İlk sürümde "Manually release this version" seçersen yayın anını kendin belirlersin.</p>
+<h2>Sonraki sürümler</h2><p>Aynı akışı yeni sürüm numarasıyla (örneğin 1.1) çalıştır. Derleme numarası kendiliğinden artar. Ekran görüntülerini yenilemek için: <code>node magaza/uret.js</code></p>
+</body></html>
