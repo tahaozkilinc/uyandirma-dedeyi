@@ -35,6 +35,7 @@
   G.native = (type, data) => { if (G.hasNative()) webkit.messageHandlers.dede.postMessage(Object.assign({ type }, data)); };
 
   // Titresim. Yerelde Core Haptics, webde (destek varsa) navigator.vibrate.
+  addEventListener('error', (e) => G.native('error', { info: `${e.message} ${e.filename}:${e.lineno}` }));
   let lastCont = 0, lastContT = 0;
   G.haptic = {
     hit(i, sharp = 0.5) {

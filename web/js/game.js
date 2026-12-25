@@ -301,6 +301,6 @@
     if (app.scr === 'play' && (app.phase === 'intro' || (app.phase === 'play' && app.pt < 0.3)) && cur > 0.6) drawIntro();
   };
   G.loadSave(); resize();
-  const boot = () => { resize(); if (globalThis.__UD_START__ >= 0) { start(globalThis.__UD_START__, 5); app.pt = 1.7; } G.native('ready'); requestAnimationFrame(frame); };
+  const boot = () => { resize(); if (globalThis.__UD_START__ >= 0) { start(globalThis.__UD_START__, 5); app.pt = 1.7; } G.native('ready', { info: `yazi tipi ${document.fonts.check('40px Rakkas', 'ş')} tuval ${cv.width}x${cv.height} guvenli ${Math.round(v.st * v.s)}` }); requestAnimationFrame(frame); };
   Promise.race([Promise.all([document.fonts.load('40px Rakkas', 'Uyandırma ş'), document.fonts.load('800 20px "Alegreya Sans"', 'Sessizlik ş')]), new Promise((r) => setTimeout(r, 1500))]).then(boot, boot);
 })();

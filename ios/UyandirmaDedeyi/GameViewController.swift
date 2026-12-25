@@ -66,6 +66,9 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any], let type = body["type"] as? String else { return }
         func number(_ key: String) -> Float { (body[key] as? NSNumber)?.floatValue ?? 0 }
+        #if DEBUG
+        if let info = body["info"] as? String { print("DEDE \(type): \(info)"); fflush(stdout) }
+        #endif
         switch type {
         case "hit": haptics.hit(intensity: number("i"), sharpness: number("s"))
         case "drag": haptics.drag(number("i"))

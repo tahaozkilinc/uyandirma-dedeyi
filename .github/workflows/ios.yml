@@ -27,12 +27,15 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$APP"
           mkdir -p shots
-          xcrun simctl launch "$UDID" com.uyandirmadedeyi.oyun
+          xcrun simctl launch --console "$UDID" com.uyandirmadedeyi.oyun > shots/konsol.txt 2>&1 &
           sleep 25; xcrun simctl io "$UDID" screenshot shots/kapak.png
           for n in 0 13 23; do
-            xcrun simctl launch --terminate-running-process "$UDID" com.uyandirmadedeyi.oyun -UDStart $n
+            xcrun simctl launch --console --terminate-running-process "$UDID" com.uyandirmadedeyi.oyun -UDStart $n >> shots/konsol.txt 2>&1 &
             sleep 8; xcrun simctl io "$UDID" screenshot shots/bolum-$n.png
           done
+          xcrun simctl terminate "$UDID" com.uyandirmadedeyi.oyun
+      - name: Goruntuleri denetle
+        run: swift ios/denetle.swift shots
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ekranlar, path: shots, if-no-files-found: warn }
