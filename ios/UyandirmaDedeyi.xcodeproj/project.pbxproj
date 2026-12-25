@@ -1,0 +1,37 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		DEDE00000000000000000001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate.swift"; sourceTree = "<group>"; };
+		DEDE00000000000000000015 /* AppDelegate.swift */ = {isa = PBXBuildFile; fileRef = DEDE00000000000000000001; };
+		DEDE00000000000000000002 /* GameViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameViewController.swift"; sourceTree = "<group>"; };
+		DEDE00000000000000000016 /* GameViewController.swift */ = {isa = PBXBuildFile; fileRef = DEDE00000000000000000002; };
+		DEDE00000000000000000003 /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Haptics.swift"; sourceTree = "<group>"; };
+		DEDE00000000000000000017 /* Haptics.swift */ = {isa = PBXBuildFile; fileRef = DEDE00000000000000000003; };
+		DEDE00000000000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
+		DEDE00000000000000000018 /* Assets.xcassets */ = {isa = PBXBuildFile; fileRef = DEDE00000000000000000004; };
+		DEDE00000000000000000005 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		DEDE00000000000000000019 /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = DEDE00000000000000000005; };
+		DEDE00000000000000000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		DEDE00000000000000000007 /* web */ = {isa = PBXFileReference; lastKnownFileType = folder; name = web; path = ../web; sourceTree = SOURCE_ROOT; };
+		DEDE0000000000000000001B /* web */ = {isa = PBXBuildFile; fileRef = DEDE00000000000000000007; };
+		DEDE0000000000000000000A /* UyandirmaDedeyi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UyandirmaDedeyi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DEDE00000000000000000028 = {isa = PBXGroup; children = (DEDE00000000000000000029, DEDE00000000000000000007, DEDE0000000000000000002A, ); sourceTree = "<group>"; };
+		DEDE00000000000000000029 = {isa = PBXGroup; children = (DEDE00000000000000000001, DEDE00000000000000000002, DEDE00000000000000000003, DEDE00000000000000000004, DEDE00000000000000000005, DEDE00000000000000000006, ); path = UyandirmaDedeyi; sourceTree = "<group>"; };
+		DEDE0000000000000000002A = {isa = PBXGroup; children = (DEDE0000000000000000000A, ); name = Products; sourceTree = "<group>"; };
+		DEDE00000000000000000032 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (DEDE00000000000000000015, DEDE00000000000000000016, DEDE00000000000000000017, ); runOnlyForDeploymentPostprocessing = 0; };
+		DEDE00000000000000000033 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		DEDE00000000000000000034 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (DEDE00000000000000000018, DEDE00000000000000000019, DEDE0000000000000000001B, ); runOnlyForDeploymentPostprocessing = 0; };
+		DEDE0000000000000000003C /* UyandirmaDedeyi */ = {isa = PBXNativeTarget; buildConfigurationList = DEDE00000000000000000047; buildPhases = (DEDE00000000000000000032, DEDE00000000000000000033, DEDE00000000000000000034, ); buildRules = (); dependencies = (); name = UyandirmaDedeyi; productName = UyandirmaDedeyi; productReference = DEDE0000000000000000000A; productType = "com.apple.product-type.application"; };
+		DEDE0000000000000000003D = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; }; buildConfigurationList = DEDE00000000000000000046; compatibilityVersion = "Xcode 14.0"; developmentRegion = tr; hasScannedForEncodings = 0; knownRegions = (tr, Base, ); mainGroup = DEDE00000000000000000028; productRefGroup = DEDE0000000000000000002A; projectDirPath = ""; projectRoot = ""; targets = (DEDE0000000000000000003C, ); };
+		DEDE00000000000000000050 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 15.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; ENABLE_USER_SCRIPT_SANDBOXING = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; }; name = Debug; };
+		DEDE00000000000000000051 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 15.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; ENABLE_USER_SCRIPT_SANDBOXING = YES; SWIFT_COMPILATION_MODE = wholemodule; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; VALIDATE_PRODUCT = YES; }; name = Release; };
+		DEDE00000000000000000052 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; DEVELOPMENT_TEAM = ""; INFOPLIST_FILE = UyandirmaDedeyi/Info.plist; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = com.uyandirmadedeyi.oyun; PRODUCT_NAME = "$(TARGET_NAME)"; }; name = Debug; };
+		DEDE00000000000000000053 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; DEVELOPMENT_TEAM = ""; INFOPLIST_FILE = UyandirmaDedeyi/Info.plist; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = com.uyandirmadedeyi.oyun; PRODUCT_NAME = "$(TARGET_NAME)"; }; name = Release; };
+		DEDE00000000000000000046 = {isa = XCConfigurationList; buildConfigurations = (DEDE00000000000000000050, DEDE00000000000000000051, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		DEDE00000000000000000047 = {isa = XCConfigurationList; buildConfigurations = (DEDE00000000000000000052, DEDE00000000000000000053, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = DEDE0000000000000000003D;
+}

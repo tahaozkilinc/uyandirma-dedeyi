@@ -1,0 +1,38 @@
+name: iOS derleme
+# macOS dakikasi pahali: yalniz kabuk degisince ya da elle calisir.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  derle:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulator icin derle
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/UyandirmaDedeyi.xcodeproj -target UyandirmaDedeyi -configuration Debug -sdk iphonesimulator ARCHS=arm64 CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build | tail -30
+      - name: Calistir ve ekran goruntusu al
+        run: |
+          APP=build/Debug-iphonesimulator/UyandirmaDedeyi.app
+          test -f "$APP/web/index.html"
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) for x in d[k] if x['name'].startswith('iPhone 16')][-1])")
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p shots
+          xcrun simctl launch "$UDID" com.uyandirmadedeyi.oyun
+          sleep 25; xcrun simctl io "$UDID" screenshot shots/kapak.png
+          for n in 0 13 23; do
+            xcrun simctl launch --terminate-running-process "$UDID" com.uyandirmadedeyi.oyun -UDStart $n
+            sleep 8; xcrun simctl io "$UDID" screenshot shots/bolum-$n.png
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ekranlar, path: shots, if-no-files-found: warn }
