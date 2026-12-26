@@ -21,6 +21,8 @@
     seg(x - 14, y - 7, x + w + 14, y - 7, A.INK, 5); seg(x - 14, y - 7, x + w + 14, y - 7, C.safran, 2);
   };
 
+  // Kisa ekranda duvar susleri gostergenin altina sigacak kadar kuculur; yer yoksa cizilmez.
+  W.wallK = (v) => { const k = Math.min(1, (116 + v.top - v.st - 84) / 104); return k < 0.5 ? 0 : k; };
   // Durağan oda: tuvale bir kez cizilir.
   W.room = (act, L_, v) => {
     const c = A.c, T = W.THEME[act], x0 = -v.side - 2, x1 = 402 + v.side, y0 = -v.top - 2, y1 = 702 + v.bot, H = 150, w = x1 - x0;
@@ -33,13 +35,14 @@
       S('#8f4560', `M${x0} 150V104h30v-14h22v20h16V78l14 -12 14 12v30h26V92h34v22h18V86h10V70h6v16h10v28h30V98h26v16h22V84h30v26h24V96h${w}V150Z`, { w: 0 }); S('#6b2f52', `M${x0} 150v-24h50v-10h28v14h40v-18h20v20h60v-12h36v10h50v-20h24v22h${w}v18Z`, { w: 0 });
       for (let x = x0 + 4; x < x1; x += 22) { seg(x, 104, x, 152, A.INK, 4.4); seg(x, 104, x, 152, C.yesil, 2); L(`M${x} 122q11 -14 22 0q-11 14 -22 0`, A.INK, 2.6); L(`M${x} 122q11 -14 22 0q-11 14 -22 0`, C.yesil, 1.2); }
       seg(x0, 103, x1, 103, A.INK, 9); seg(x0, 103, x1, 103, C.yesil, 5.4); dots(x0 + 6, 103, x1 - 6, 103, Math.round(w / 12), 1.2);
-      L(`M${x0} 26Q200 62 ${x1} 18`, A.INK, 1.6); for (const [x, y, k] of [[56, 40, C.krem], [104, 45, C.kirmizi], [340, 34, C.turkuaz]]) J(x, y, 0, () => { S(k, 'M-13 0L-20 10L-13 15L-11 11V32H11V11L13 15L20 10L13 0Q0 6 -13 0Z', { g: [0, 14, 24] }); dots(-6, 26, 6, 26, 4, 1.1); seg(-9, -3, -9, 3); seg(9, -3, 9, 3); });
+      if (W.wallK(v) > 0.9) { L(`M${x0} 26Q200 62 ${x1} 18`, A.INK, 1.6); for (const [x, y, k] of [[56, 40, C.krem], [104, 45, C.kirmizi], [340, 34, C.turkuaz]]) J(x, y, 0, () => { S(k, 'M-13 0L-20 10L-13 15L-11 11V32H11V11L13 15L20 10L13 0Q0 6 -13 0Z', { g: [0, 14, 24] }); dots(-6, 26, 6, 26, 4, 1.1); seg(-9, -3, -9, 3); seg(9, -3, 9, 3); }); }
     } else {
       // Duvar kagidi: delik islemeli
       for (let j = 0, y = H - 26; y > y0; y -= 34, j++) for (let x = x0 + (j % 2) * 20; x < x1 + 20; x += 40) act === 1 ? (() => { c.strokeStyle = A.rgba(T.low, 0.45); c.lineWidth = 1; c.strokeRect(x, y - 17, 40, 34); dot(x + 20, y, 2, A.rgba(T.edge, 0.12)); })() : A.rosette(x, y, 6, A.rgba(act === 3 ? '#b9c6f2' : '#fff2c4', act === 3 ? 0.13 : 0.32));
-      if (act === 0) { windowAt(36, 14, 86, 92, false); frame(166, 22, 54, 66, () => { E(C.turkuaz, 0, 8, 40, 40, { w: 0 }); J(0, 8, 0, () => D_mini(0)); }); frame(246, 40, 40, 34, () => { E('#e7a15a', 0, 0, 30, 30, { w: 0 }); A.itemIn('keci', 0, 2, 11, 0); }); clock(338, 52); }
-      if (act === 1) { shelf(20, 62, 150); A.itemIn('cay', 48, 46, 13, 0); A.itemIn('kapak', 88, 48, 15, 0); A.itemIn('tursu', 132, 45, 15, 0); windowAt(214, 10, 74, 84, false); for (const [i, x] of [318, 342, 366].entries()) { seg(x, 14, x, 26, A.INK, 2); J(x, 26, 0, () => { seg(0, 0, 0, 34, A.INK, 5); seg(0, 0, 0, 34, C.gri, 2.4); i === 1 ? S(C.gri, 'M-7 32h14v14h-14Z', { w: 1.6 }) : E(C.gri, 0, 42, 8, 10, { w: 1.8 }); if (i === 1) dots(-4, 39, 4, 39, 3, 1); }); } seg(304, 14, 382, 14, A.INK, 5); seg(304, 14, 382, 14, C.safran, 2); }
-      if (act === 3) { windowAt(150, 8, 106, 98, true); frame(40, 26, 54, 64, () => { E(C.mor, 0, 8, 40, 40, { w: 0 }); J(0, 8, 0, () => D_mini(1)); }); clock(338, 50); }
+      const put = (cx, fn) => { const k = W.wallK(v); if (k) J(cx, 116, 0, () => { c.translate(-cx, -116); fn(); }, k); };
+      if (act === 0) { put(79, () => windowAt(36, 14, 86, 92, false)); put(193, () => frame(166, 22, 54, 66, () => { E(C.turkuaz, 0, 8, 40, 40, { w: 0 }); J(0, 8, 0, () => D_mini(0)); })); put(266, () => frame(246, 40, 40, 34, () => { E('#e7a15a', 0, 0, 30, 30, { w: 0 }); A.itemIn('keci', 0, 2, 11, 0); })); put(338, () => clock(338, 52)); }
+      if (act === 1) { put(95, () => { shelf(20, 62, 150); A.itemIn('cay', 48, 46, 13, 0); A.itemIn('kapak', 88, 48, 15, 0); A.itemIn('tursu', 132, 45, 15, 0); }); put(251, () => windowAt(214, 10, 74, 84, false)); put(343, () => { for (const [i, x] of [318, 342, 366].entries()) { seg(x, 14, x, 26, A.INK, 2); J(x, 26, 0, () => { seg(0, 0, 0, 34, A.INK, 5); seg(0, 0, 0, 34, C.gri, 2.4); i === 1 ? S(C.gri, 'M-7 32h14v14h-14Z', { w: 1.6 }) : E(C.gri, 0, 42, 8, 10, { w: 1.8 }); if (i === 1) dots(-4, 39, 4, 39, 3, 1); }); } seg(304, 14, 382, 14, A.INK, 5); seg(304, 14, 382, 14, C.safran, 2); }); }
+      if (act === 3) { put(203, () => windowAt(150, 8, 106, 98, true)); put(67, () => frame(40, 26, 54, 64, () => { E(C.mor, 0, 8, 40, 40, { w: 0 }); J(0, 8, 0, () => D_mini(1)); })); put(338, () => clock(338, 50)); }
       R(act === 1 ? C.turkuaz : C.kahve, x0 - 4, H - 22, w + 8, 24, 0); dots(x0 + 4, H - 10, x1 - 4, H - 10, Math.round(w / 9), 1.6); seg(x0, H - 17, x1, H - 17, A.rgba('#ffe7a8', 0.3), 1.4);
     }
     // Zemin
@@ -47,9 +50,11 @@
     seg(x0, H + 2, x1, H + 2, A.INK, 3);
     if (act === 1 || act === 2) { const q = act === 1 ? 50 : 58; for (let j = 0, y = H + 2; y < y1; y += q, j++) for (let x = Math.floor(x0 / q) * q, i = 0; x < x1; x += q, i++) { if ((Math.round(x / q) + j) % 2) { c.fillStyle = A.rgba(act === 1 ? T.low : T.edge, act === 1 ? 0.3 : 0.13); c.fillRect(x, y, q, q); } c.strokeStyle = A.rgba(T.line, 0.4); c.lineWidth = 1.2; c.strokeRect(x, y, q, q); ring(x + q / 2, y + q / 2, q * 0.2, 4, 1.8, 0, TAU, A.rgba(T.line, 0.35)); } }
     else { const rnd = G.rng(act * 91 + 5); for (let y = H + 2, j = 0; y < y1; y += 27, j++) { seg(x0, y, x1, y, A.rgba(T.line, 0.65), 1.5); for (let x = x0 + rnd() * 90; x < x1; x += 90 + rnd() * 80) { seg(x, y, x, y + 27, A.rgba(T.line, 0.65), 1.5); dot(x - 4, y + 5, 1, A.rgba(T.line, 0.8)); dot(x + 4, y + 22, 1, A.rgba(T.line, 0.8)); } for (let k = 0; k < 4; k++) { const x = x0 + rnd() * w, z = 20 + rnd() * 40; L(`M${x.toFixed(0)} ${(y + 8 + rnd() * 12).toFixed(0)}q${(z / 2).toFixed(0)} ${(rnd() * 6 - 3).toFixed(0)} ${z.toFixed(0)} 0`, A.rgba(T.line, 0.25), 1); } } }
+    // Pencereden yere vuran isik
+    if (act !== 2) { const [a, b] = act === 0 ? [44, 114] : act === 1 ? [220, 282] : [158, 248], k = act === 1 ? -70 : 70, g = grad(H, 430, [[0, A.rgba(act === 3 ? '#c4d4ff' : '#fff6cc', act === 3 ? 0.3 : 0.5)], [1, 'rgba(255,240,190,0)']]), m = (a + b) / 2; if (W.wallK(v)) for (const [p, q] of [[a, m - 3], [m + 3, b]]) { c.fillStyle = g; c.beginPath(); c.moveTo(p, H + 3); c.lineTo(q, H + 3); c.lineTo(m + (q - m) * 1.7 + k, 430); c.lineTo(m + (p - m) * 1.7 + k, 430); c.closePath(); c.fill(); } }
     if (L_) for (const p of L_.p) patch(p, T);
   };
-  const D_mini = (n) => { S(n ? C.kirmizi : C.yesil, 'M-20 40Q-18 14 0 14Q18 14 20 40Z', { w: 1.6 }); J(0, 0, 0, () => G.D.head(0, { open: n ? 0 : 0.8, brow: n ? 0 : 0.4 }), 0.6); };
+  const D_mini = (n) => { S(n ? C.kirmizi : C.yesil, 'M-20 40Q-18 14 0 14Q18 14 20 40Z', { w: 1.6 }); J(0, 0, 0, () => G.D.head(0, { open: n ? 0 : 0.8, brow: n ? 0 : 0.4, hat: { id: 'takke' } }), 0.6); };
   const clock = (x, y) => { E(C.kahve, x, y, 25, 25); E(C.krem, x, y, 19, 19, { w: 1.6 }); ring(x, y, 15, 12, 1.3, 0, TAU, C.koyu); A.star(C.safran, x, y - 28, 6, { w: 1.4 }); };
   const shelf = (x, y, w) => { R(C.kahve, x, y, w, 9, 2); dots(x + 6, y + 4.5, x + w - 6, y + 4.5, Math.round(w / 9), 1.2); for (const q of [x + 14, x + w - 14]) S(C.kahve, `M${q - 5} ${y + 9}h10l-5 14Z`, { w: 1.6 }); };
   const patch = ([k, x, y, w, h], T) => {
@@ -111,6 +116,25 @@
     c.save(); c.beginPath(); c.ellipse(0, 0, 47, 29, 0, 0, TAU); c.clip(); const g = A.glow; A.glow = '#ffe7a8'; dr[id](t); A.glow = g; c.restore();
   }, s);
 
+  // Nazar boncugu
+  W.bead = (r = 11) => { L(`M0 ${-r}v-${(r * 0.55).toFixed(1)}`, A.INK, r * 0.34); E(C.safran, 0, -r * 1.35, r * 0.26, r * 0.26, { w: r * 0.13, g: 0 }); E('#1f55b5', 0, 0, r, r, { w: r * 0.19 }); E('#fff8e6', 0, 0, r * 0.62, r * 0.62, { w: 0, g: 0 }); E('#6fc3ec', 0, 0, r * 0.43, r * 0.43, { w: 0, g: 0 }); dot(0, 0, r * 0.22, A.INK); L(`M${-r * 0.62} ${-r * 0.42}Q${-r * 0.42} ${-r * 0.74} ${-r * 0.05} ${-r * 0.78}`, 'rgba(255,255,255,.8)', r * 0.15); };
+  // Havada suzulen toz: isigi canli tutar
+  W.motes = (t, act, v) => { const c = A.c; c.save(); c.globalCompositeOperation = 'screen'; for (let i = 0; i < 16; i++) { const x = ((i * 97 + t * (4 + i % 4) + sin(t * 0.5 + i) * 14) % 420) - 10, y = 640 - ((i * 143 + t * (6 + i % 5)) % (560 + Math.min(80, v.top))), a = 0.5 + 0.5 * sin(t * 0.9 + i * 1.7); dot(x, y, 1.1 + (i % 3) * 0.6, A.rgba(act === 3 ? '#a9bdf5' : '#ffefb8', (0.12 + 0.4 * a).toFixed(2))); } c.restore(); };
+  // Sacak: sahnenin ustunden sarkan kivrimli kumas. b: alt kenar
+  W.pelmet = (v, b, t, act) => {
+    const c = A.c, T = W.THEME[act], x0 = -v.side - 16, w = 432 + v.side * 2, y0 = -v.top - 16, n = Math.max(5, Math.round(w / 84)), q = w / n, drop = Math.min(30, (b - y0) * 0.32), y = b - drop;
+    c.fillStyle = 'rgba(27,12,16,.28)'; for (let i = 0; i < n; i++) { c.beginPath(); c.ellipse(x0 + q * (i + 0.5), y + 5, q / 2, drop, 0, 0, Math.PI); c.fill(); }
+    const g = grad(y0, b, [[0, A.mix('#4a0d18', T.deep, 0.35)], [0.7, A.mix('#8f1f22', T.deep, 0.12)], [1, '#b52a20']]);
+    c.fillStyle = g; c.fillRect(x0, y0, w, y - y0 + 1);
+    for (let i = 0; i < n; i++) {
+      const x = x0 + q * (i + 0.5), d = drop + sin(t * 0.9 + i * 1.3) * 0.8; c.beginPath(); c.ellipse(x, y, q / 2, d, 0, 0, Math.PI); c.fillStyle = g; c.fill();
+      for (const k of [-0.28, 0, 0.28]) { c.beginPath(); c.moveTo(x + k * q * 1.4, y0); c.quadraticCurveTo(x + k * q * 1.3, y - 10, x + k * q * 0.9, y + d * 0.8); c.lineWidth = 5; c.strokeStyle = 'rgba(27,8,14,.2)'; c.stroke(); }
+      c.beginPath(); c.ellipse(x, y, q / 2, d, 0, 0, Math.PI); c.lineWidth = 7; c.strokeStyle = A.INK; c.stroke(); c.lineWidth = 3.6; c.strokeStyle = C.safran; c.stroke();
+      c.beginPath(); for (let j = 1; j < 12; j++) { const a = j / 12 * Math.PI; c.moveTo(x + cos(a) * q / 2, y + sin(a) * d + 3); c.lineTo(x + cos(a) * q / 2, y + sin(a) * d + 8); } c.lineWidth = 1.8; c.strokeStyle = C.safran; c.stroke();
+    }
+    for (let i = 1; i < n; i++) J(x0 + q * i, y, sin(t * 1.1 + i) * 0.05, () => { E(C.safran, 0, 1, 4.6, 4.6, { w: 1.7 }); S(C.safran, 'M-3 5L-5.5 19Q0 22 5.5 19L3 5Z', { w: 1.6 }); L('M-1.6 10V18M1.8 10V18', A.INK, 0.9); });
+  };
+
   // Perde: sahnenin iki yanindaki ve ustundeki kumas. k: 0 acik, 1 kapali
   W.curtain = (v, k, t, act) => {
     const c = A.c, T = W.THEME[act], x0 = -v.side, x1 = 400 + v.side, y0 = -v.top, y1 = 700 + v.bot, w = x1 - x0;
@@ -118,7 +142,7 @@
     side(1); side(-1);
   };
   // Duvar saati gercek saati gosterir
-  W.hands = (act, t) => { if (act !== 0 && act !== 3) return; const d = new Date(), cy = act ? 50 : 52, m = d.getMinutes(); J(338, cy, (d.getHours() + m / 60) * TAU / 12, () => seg(0, 0, 0, -8, A.INK, 2.6)); J(338, cy, m * TAU / 60, () => seg(0, 0, 0, -13, A.INK, 1.8)); J(338, cy, d.getSeconds() * TAU / 60, () => seg(0, 3, 0, -14, C.kirmizi, 1)); };
+  W.hands = (act, t, v) => { const wk = W.wallK(v); if ((act !== 0 && act !== 3) || !wk) return; const d = new Date(), cy = act ? 50 : 52, m = d.getMinutes(); J(338, 116, 0, () => { A.c.translate(-338, -116); J(338, cy, (d.getHours() + m / 60) * TAU / 12, () => seg(0, 0, 0, -8, A.INK, 2.6)); J(338, cy, m * TAU / 60, () => seg(0, 0, 0, -13, A.INK, 1.8)); J(338, cy, d.getSeconds() * TAU / 60, () => seg(0, 3, 0, -14, C.kirmizi, 1)); }, wk); };
   // Isik: perdeye vuran lamba. Tum figurlerin uzerine carpim olarak biner.
   W.light = (v, act, o) => {
     const c = A.c, T = W.THEME[act], x0 = -v.side - 14, y0 = -v.top - 14, w = 428 + 2 * v.side, h = 728 + v.top + v.bot, fl = 1 + sin(o.t * 11) * 0.012 + sin(o.t * 5.3) * 0.015;

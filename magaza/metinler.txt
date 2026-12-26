@@ -24,9 +24,13 @@ Parke gıcırdar, telefon çalar, kedi yola çıkar, çaydanlık öter, balkonda
 DEDE HER SEFERİNDE BAŞKA UYANIR
 50 farklı uyanış repliği: terlik fırlatır, asker selamı verir, halaya kalkar, nutuk atarken geri uyuyakalır. Hepsi Dede Defteri'nde birikir.
 
+NAZAR BONCUKLARINI TOPLA
+Her bölümde yolun biraz dışında bir nazar boncuğu bekler. Biriktirdikçe dedeye yeni başlık açılır: gece külahı, hasır şapka, huni, tencere, karpuz kask ve en sonunda taç.
+
 NELER VAR
 - 4 perde, 24 bölüm, her bölümde 3 yıldız
 - Horlamanın ritmini değiştiren 12 rüya
+- 24 nazar boncuğu ve dedeye giydirilen 9 başlık
 - Bitmeyen Gece Nöbeti modu
 - Karagöz gölge oyunundan esinlenen, elle çizilmiş gibi canlı bir dünya
 - Parmağının hızını hissettiren titreşimler

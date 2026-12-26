@@ -1,7 +1,7 @@
 // Her bolumu uc oyuncu tipiyle oynar: dikkatli (3 yildiz almali), normal, aceleci (uyandirmali).
 require('../web/js/core.js'); require('../web/js/levels.js'); require('../web/js/sim.js');
 const G = globalThis.G, S = 10;
-function route(sim, from = sim.L.s) {
+function route(sim, from = sim.L.s, to = sim.L.g) {
   const nx = 41, ny = 71, r = sim.it.r + 5, cost = new Float32Array(nx * ny).fill(1);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const x = i * S, y = j * S; let c = 1, F = G.FLOOR;
@@ -14,7 +14,7 @@ function route(sim, from = sim.L.s) {
     for (const p of sim.L.p) if (x > p[1] && x < p[1] + p[3] && y > p[2] && y < p[2] + p[4]) c += p[0] === 'gicir' ? 2 : p[0] === 'su' ? 1 : -0.3;
     cost[j * nx + i] = c;
   }
-  const id = (x, y) => Math.round(y / S) * nx + Math.round(x / S), a = id(...from), b = id(...sim.L.g);
+  const id = (x, y) => Math.round(y / S) * nx + Math.round(x / S), a = id(...from), b = id(...to);
   if (cost[a] === Infinity || cost[b] === Infinity) return null;
   const D = new Float32Array(nx * ny).fill(Infinity), prev = new Int32Array(nx * ny).fill(-1), open = new Set([a]); D[a] = 0;
   while (open.size) {
@@ -26,14 +26,14 @@ function route(sim, from = sim.L.s) {
     }
   }
   if (D[b] === Infinity) return null;
-  const out = []; for (let u = b; u >= 0; u = prev[u]) out.unshift([(u % nx) * S, ((u / nx) | 0) * S]); out[out.length - 1] = sim.L.g; return out;
+  const out = []; for (let u = b; u >= 0; u = prev[u]) out.unshift([(u % nx) * S, ((u / nx) | 0) * S]); out[out.length - 1] = to; return out;
 }
 function play(idx, kind, seed) {
-  const sim = new G.Sim(idx, seed), rnd = G.rng(seed * 7 + 3); let path = route(sim); if (!path) return { err: 'YOL YOK' };
+  const sim = new G.Sim(idx, seed), rnd = G.rng(seed * 7 + 3); const via = kind === 'boncuk' && sim.L.b, go = (a) => { if (!via || sim.bead.got) return route(sim, a); const p = route(sim, a, sim.L.b), q = p && route(sim, sim.L.b); return q && p.concat(q); }; if (via) kind = 'dikkatli'; let path = go(sim.L.s); if (!path) return { err: 'YOL YOK' };
   if (sim.L.s2 && !route(sim, sim.L.s2)) return { err: 'IKINCI YOL YOK' };
   let part = 0, k = 0, seen = [], lazy = 1, lazyT = 0, dt = 1 / 120, react = 0, rest = false, tele = 0; sim.down(sim.x, sim.y);
   while (!sim.done && sim.t < 240) {
-    let v; if (sim.part !== part) { part = 1; path = route(sim, sim.L.s2); k = 0; sim.down(sim.x, sim.y); }
+    let v; if (sim.part !== part) { part = 1; path = go(sim.L.s2); k = 0; sim.down(sim.x, sim.y); }
     const it = sim.it, sx = { gicir: 2.5, hali: 0.45, su: 0.8 }[sim.surf] || 1, q = it.q * (sim.surf === 'gicir' ? 0.55 : 1);
     if (kind === 'aceleci') v = 300;
     else {
@@ -57,7 +57,7 @@ function play(idx, kind, seed) {
     if (v) sim.move(dx / d * Math.min(v * dt, d), dy / d * Math.min(v * dt, d)); if (v && kind === 'insan') sim.move((rnd() - 0.5) * 0.9, (rnd() - 0.5) * 0.9);
     sim.step(dt); sim.ev.length = 0;
   }
-  return { done: sim.done, t: sim.t, st: sim.done === 'win' ? sim.stars() : 0, total: sim.total };
+  return { done: sim.done, t: sim.t, bead: sim.done === 'win' && !!(sim.bead && sim.bead.got), st: sim.done === 'win' ? sim.stars() : 0, total: sim.total };
 }
 module.exports = { route, play };
 if (require.main === module) {
@@ -73,6 +73,7 @@ if (require.main === module) {
       if (k === 'normal' && win < N * 0.5) { bad++; row.push('<-- SERT'); }
       if (i > 0 && k === 'aceleci' && win > N * 0.35) { bad++; row.push('<-- KOLAY'); }
     }
+    { const n = Array.from({ length: N }, (_, s) => play(i, 'boncuk', 500 + s * 17 + i)).filter((r) => r.bead).length; row.push(`boncuk: ${n}/${N}`); if (n < N * 0.8) { bad++; row.push('<-- BONCUK ZOR'); } }
     console.log(row.join(' | '));
   });
   // Nobet: butun aynali bolumler de gecilebilir olmali

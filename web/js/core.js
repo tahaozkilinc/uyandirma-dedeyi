@@ -17,7 +17,7 @@
 
   // Kayit: iOS'ta kabuk UserDefaults'tan enjekte eder, webde localStorage kullanilir.
   const KEY = 'uyandirma-dedeyi-1';
-  const fresh = () => ({ stars: {}, best: {}, seen: [], bag: [], sound: true, haptic: true, ended: false, fails: 0, duty: 0 });
+  const fresh = () => ({ stars: {}, best: {}, seen: [], bag: [], sound: true, haptic: true, ended: false, fails: 0, duty: 0, beads: {}, hat: 'takke', newHat: false });
   G.save = fresh();
   G.loadSave = () => {
     let raw = null;
