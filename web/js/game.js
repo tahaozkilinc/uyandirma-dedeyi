@@ -23,11 +23,12 @@
   const useRoom = (act, Lv) => {
     const k = act + ':' + (Lv ? Lv.item + Lv.g[0] : '') + ':' + cv.width + 'x' + cv.height;
     if (k !== roomKey) { roomKey = k; room = room || document.createElement('canvas'); room.width = cv.width; room.height = cv.height; const r = room.getContext('2d', { alpha: false }); A.use(r); const z = v.s * v.dpr; r.setTransform(z, 0, 0, z, v.side * z, v.top * z); W.room(act, Lv, v); A.use(ctx); }
-    A.glow = W.THEME[act].glow; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(room, 0, 0); ctx.restore();
+    A.glow = W.THEME[act].glow; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(room, 0, 0); const [q, w] = shakeXY(); if (q || w) ctx.drawImage(room, q * v.s * v.dpr, w * v.s * v.dpr); ctx.restore(); W.hands(act, T);
   };
+  const shakeXY = () => { const q = calm.matches ? 0 : shake * shake * 7; return [sin(T * 71) * q, cos(T * 63) * q]; };
   const thumbs = new Map();
   const thumb = (id, locked) => {
-    const k = id + locked + v.dpr; let c = thumbs.get(k); if (c) return c;
+    const k = id + locked; let c = thumbs.get(k); if (c) return c;
     c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'); A.use(x); x.translate(120, 120); A.itemIn(id, 0, 0, 92, 0.4);
     if (locked) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#2a1018'; x.fillRect(0, 0, 240, 240); } A.use(ctx); thumbs.set(k, c); return c;
   };
@@ -39,11 +40,11 @@
   const unlocked = (i) => i === 0 || G.save.stars[i - 1] > 0;
   const nextLevel = () => { for (let i = 0; i < 24; i++) if (!G.save.stars[i]) return i; return 0; };
   const actOf = (i) => Math.floor(i / 6);
-  const start = (i, seed, L, wake) => { if (!L) app.duty = null; app.idx = i; app.sim = new G.Sim(i, seed || (Date.now() & 0xffffff), L, wake); setScr('play'); app.phase = 'intro'; app.pt = 0; Object.assign(vis, freshVis()); cur = 1; curTo = 1; au.mode('game', actOf(i)); };
+  const start = (i, seed, L, wake) => { app.paused = false; app.acc = 0; if (!L) app.duty = null; app.idx = i; app.sim = new G.Sim(i, seed || (Date.now() & 0xffffff), L, wake); setScr('play'); app.phase = 'intro'; app.pt = 0; Object.assign(vis, freshVis()); cur = 1; curTo = 1; au.mode('game', actOf(i)); };
   G.start = start;
   // Gece nobeti: tek uyku, art arda esyalar. Uyku hafifligi bolumden bolume tasinir.
   const duty = (go_on) => {
-    if (!go_on) app.duty = { n: 0, recent: [], wake: 0, r: G.rng(Date.now() & 0xffffff), rec: false }; const d = app.duty, [i, L] = G.dutyLevel(d.n, d.r, d.recent); d.recent = [i, ...d.recent].slice(0, 3); start(i, 0, L, d.wake * 0.6);
+    if (!go_on) app.duty = { n: 0, recent: [], wake: 0, r: G.rng(Date.now() & 0xffffff), rec: false }; const d = app.duty, [i, L] = G.dutyLevel(d.n, d.r, d.recent, nextLevel() || 24); d.recent = [i, ...d.recent].slice(0, 3); start(i, 0, L, d.wake * 0.6);
   };
   G.startDuty = duty;
 
@@ -65,7 +66,7 @@
   };
   const plate = (id, x, y, w, h, text, col, fn) => { btns.push({ id, x, y, w, h, fn }); const p = press && press.btn === id ? 1 : 0; J(x, y + p * 2, 0, () => { R(A.rgba('#1b0c10', 0.4), -w / 2, -h / 2 + 4, w, h, 13, { w: 0, g: 0 }); R(col, -w / 2, -h / 2, w, h, 13, { w: 2.6 }); dots(-w / 2 + 14, -h / 2 + 6, w / 2 - 14, -h / 2 + 6, Math.round(w / 11), 1.2); dots(-w / 2 + 14, h / 2 - 6, w / 2 - 14, h / 2 - 6, Math.round(w / 11), 1.2); A.text(text, 0, h * 0.17, h * 0.47, C.krem, { k: A.INK, w: 4 }); }, 1 - p * 0.05); };
   const stars = (x, y, r, n, gap = 2.3) => { for (let i = 0; i < 3; i++) A.star(i < n ? C.safran : A.rgba('#2a1018', 0.55), x + (i - 1) * r * gap, y - (i === 1 ? r * 0.25 : 0), r, { w: r > 9 ? 2.4 : 1.4, g: i < n ? undefined : 0 }); };
-  const shade = (a) => { ctx.fillStyle = `rgba(20,6,14,${a})`; ctx.fillRect(-v.side - 2, -v.top - 2, 404 + v.side * 2, 704 + v.top + v.bot); };
+  const shade = (a) => { ctx.fillStyle = `rgba(20,6,14,${a})`; ctx.fillRect(-v.side - 14, -v.top - 14, 428 + v.side * 2, 728 + v.top + v.bot); };
 
   // --- Oyun gorseli durumu ---
   const freshVis = () => ({ walk: 0, roll: 0, amp: 0, face: 1, puffs: [], waves: [], conf: [], dim: 0, dark: 0, bub: 0, eye: 0, noise: 0, red: 0, open: 0, headX: 0, zoom: 0, hint: 0, moved: 0, pend: 0, warnN: 0, fx: [], lost: [0, 0, 0], ptr: null, unlock: null, starN: 0 });
@@ -96,7 +97,7 @@
     const n = s.stars(), i = app.idx, sv = G.save, isNew = !sv.stars[i];
     const dreamWas = G.LEVELS.some((l, k) => l.dream === s.L.dream && sv.stars[k]);
     if (!app.duty) sv.stars[i] = Math.max(sv.stars[i] || 0, n); if (!app.duty) sv.best[i] = Math.max(sv.best[i] || 0, s.silence()); vis.unlock = null;
-    if (!app.duty && isNew && i === 5) G.native('degerlendir');
+    app.ask = !app.duty && isNew && i === 5;
     if (!dreamWas && !app.duty) vis.unlock = { k: 'ruya', id: s.dream.id, ad: s.dream.ad }; if (!app.duty && isNew && i % 6 === 5 && i < 23) vis.unlock = { k: 'perde', ad: G.ACTS[actOf(i) + 1].ad, act: actOf(i) + 1 };
     G.store(); au.win(); G.haptic.hit(0.6, 0.4); for (let k = 0; k < 40; k++) vis.conf.push({ x: s.x, y: s.y - 20, vx: (Math.random() - 0.5) * 260, vy: -80 - Math.random() * 240, r: Math.random() * TAU, k: [C.nar, C.safran, C.turkuaz, C.krem, C.mor][k % 5], l: 1 });
     app.pick = [['Ucuz atlattın.', 'Horultu kıl payı sürdü.', 'Dede duydu, üşendi.'], ['Bir kaş oynadı.', 'Yastık şüphelendi.', 'Kulak kabardı, geçti.'], ['Çıt çıkmadı!', 'Gölge gibi geçtin.', 'Toz bile uyanmadı.']][n - 1][Math.floor(Math.random() * 3)];
@@ -119,7 +120,7 @@
       app.acc = Math.min((app.acc || 0) + dt, 0.1); while (app.acc >= 1 / 120) { app.acc -= 1 / 120; s.step(1 / 120); } onEvents(s);
       au.drag(s, dt); au.wind(s.windy ? s.gust : 0); au.tension(s.wake, s.state); if (au.heart(dt, 62 + s.wake * 80, Math.max(0, s.wake - 0.3) + (s.state !== 'sleep' ? 0.5 : 0))) G.haptic.hit(0.25 + s.wake * 0.5, 0.1);
       const danger = Math.max(0, s.noise * s.prox() - s.mask); G.haptic.drag(s.held ? Math.round(clamp((s.speed > 12 ? 0.06 : 0) + s.noise * 0.35 + danger * 0.9, 0, 1) * 20) / 20 : 0);
-    } else { G.haptic.drag(0); if (au.on && !app.paused) { au.drag(s, dt); au.tension(0, 'sleep'); } }
+    } else { G.haptic.drag(0); if (s.done === 'win') { s.step(dt); onEvents(s); } if (au.on && !app.paused) { au.drag(s, dt); au.wind(0); au.tension(0, 'sleep'); } }
     // canlandirma degiskenleri
     const asleep = s.state === 'sleep'; vis.walk += s.speed * dt * (s.it.mass > 3 ? 0.13 : 0.19); vis.roll += s.vx * dt / 15; vis.amp = damp(vis.amp, clamp(s.speed / 34, 0, 1), 9, dt);
     if (Math.abs(s.vx) > 16) vis.face = damp(vis.face, Math.sign(s.vx), 7, dt); vis.dim = damp(vis.dim, asleep ? s.wake * 0.35 : 1, 6, dt); vis.bub = damp(vis.bub, asleep && app.phase !== 'waking' ? 1 : 0, asleep ? 4 : 18, dt);
@@ -128,31 +129,36 @@
     // Oda once gorunur; oyuncu dokununca elektrik gider.
     const out = s.L.dark && s.started && !s.done; if (out && vis.dark === 0) { au.hit('clay', 0.5); G.haptic.hit(0.6, 0.9); } vis.dark = out || vis.dark > 0.01 ? damp(vis.dark, out ? 1 : 0, 3.5, dt) : 0;
     const lim = G.starLimits(s.it.mass, s.L.s2); vis.starN = s.total < lim[0] ? 3 : s.total < lim[1] ? 2 : 1; for (let i = 0; i < 3; i++) { if (i >= vis.starN && !vis.lost[i]) { vis.lost[i] = 0.01; if (app.phase === 'play') au.hit('clay', 0.25); } if (vis.lost[i]) vis.lost[i] = Math.min(1, vis.lost[i] + dt * 1.6); }
-    for (const w of vis.waves) w.t += dt; vis.waves = vis.waves.filter((w) => w.t < w.d + 1.1); if (!asleep) vis.waves = vis.waves.filter((w) => w.t < 0.0);
+    for (const w of vis.waves) w.t += dt; vis.waves = vis.waves.filter((w) => w.t < w.d + 1.1); if (!asleep || app.phase === 'waking') vis.waves.length = 0;
     for (const p of vis.puffs) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 90 * dt; p.l -= dt * 1.7; } vis.puffs = vis.puffs.filter((p) => p.l > 0); for (const f of vis.fx) f.t += dt * 1.8; vis.fx = vis.fx.filter((f) => f.t < 1);
     for (const p of vis.conf) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.985; p.vy = Math.min(p.vy + 260 * dt, 70); p.r += dt * 6; p.l -= dt * 0.42; } vis.conf = vis.conf.filter((p) => p.l > 0);
     if (app.phase === 'waking') { vis.zoom = damp(vis.zoom, 1, 5, dt); if (app.pt > 1.25) go(() => { setScr('rx'); app.spoke = false; app.hitT = 0; }); }
     if (app.phase === 'winning' && app.duty && app.pt > 1.1) go(() => duty(true));
     else if (app.phase === 'winning' && app.pt > 1.5) { app.phase = 'result'; app.pt = 0; app.starShown = 0; }
-    if (app.phase === 'result') { const n = s.stars(); while (app.starShown < n && app.pt > 0.45 + app.starShown * 0.38) { au.star(app.starShown++); G.haptic.hit(0.5 + app.starShown * 0.15, 0.7); } }
+    if (app.phase === 'result') { if (app.ask && app.pt > 3 && !curCb) { app.ask = false; G.native('degerlendir'); } const n = s.stars(); while (app.starShown < n && app.pt > 0.45 + app.starShown * 0.38) { au.star(app.starShown++); G.haptic.hit(0.5 + app.starShown * 0.15, 0.7); } }
   };
 
   const dedeState = (s, act) => {
     const on = s.dream.on, ph = s.phase, asleep = s.state === 'sleep', br = asleep ? (ph < on ? Math.sin(ph / on * Math.PI / 2) : Math.max(0, cos((ph - on) / (1 - on) * Math.PI / 2))) : s.state === 'warn' ? 0.55 : 0.4, ex = asleep && ph > on ? sin((ph - on) / (1 - on) * Math.PI) : 0, wk = app.phase === 'waking' ? smooth(0, 0.3, app.pt) : 0, warn = s.state === 'warn' ? Math.min(1, s.stT * 5) : 0;
     return { yer: G.ACTS[act].yer, breath: br, twitch: warn, awake: wk, headX: warn * sin(T * 22) * 1.6, headR: warn * sin(T * 13) * 0.07 + (s.state === 'look' ? 0.2 : 0), face: { open: vis.open, one: s.state === 'look' && !wk, look: clamp((s.x - s.ear.x) / 90, -1, 1), brow: wk ? 1 : warn * 0.7 + s.wake * 0.6, mouth: wk ? 0.9 : asleep && ph < on ? s.mask * 0.75 : warn * 0.15, puff: ex, mus: s.wake > 0.6 || warn ? 0.6 : 0 } };
   };
+  // Torun hedefin yaninda bekler; engele, telefona ya da dedeye binmeyen ilk yeri secer.
+  const kidSpot = (s) => {
+    const [gx, gy] = s.L.g, r = s.it.r, a = gx < 200 ? 1 : -1; let best = null, cost = 1e9;
+    const box = s.obs.map((o) => (o.r ? [o.x - o.r - 4, o.y - 62, o.x + o.r + 4, o.y + 4] : [o.x - o.w / 2, o.y - (o.k === 'dede' ? 105 : 60), o.x + o.w / 2, o.y + 4])).concat(s.rings.map((q) => [q.x - 20, q.y - 40, q.x + 20, q.y + 4]));
+    [[a, 12], [a, -r - 16], [a, r + 34], [-a, 12], [-a, r + 34], [0, r + 62]].forEach(([d, dy], i) => { const x = clamp(gx + d * (r + 26), 26, 374), y = clamp(gy + dy, 214, 690); let c = i * 40; for (const b of box) c += Math.max(0, Math.min(x + 18, b[2]) - Math.max(x - 18, b[0])) * Math.max(0, Math.min(y, b[3]) - Math.max(y - 62, b[1])); if (d && Math.abs(x - gx) < r + 14 && Math.abs(y - gy) < r + 14) c += 900; if (c < cost) { cost = c; best = { x, y }; } }); return best;
+  };
   const drawPlay = () => {
     const s = app.sim, act = actOf(app.idx), Lv = s.L, fxT = T; ctx.save();
-    if (vis.zoom > 0.01) { const z = 1 + vis.zoom * 1.1, hx = s.ear.x + 14, hy = s.ear.y; ctx.translate(lerp(0, 200 - hx * z, vis.zoom), lerp(0, 330 - hy * z, vis.zoom)); ctx.scale(z, z); }
+    if (vis.zoom > 0.01) { const z = 1 + vis.zoom * 1.1, hx = s.ear.x + 14, hy = s.ear.y; ctx.translate(clamp(lerp(0, 200 - hx * z, vis.zoom), (400 + v.side) * (1 - z), v.side * (z - 1)), clamp(lerp(0, 330 - hy * z, vis.zoom), (700 + v.bot) * (1 - z), v.top * (z - 1))); ctx.scale(z, z); }
     useRoomAt(act, Lv);
-    if (act === 0 || act === 3) { const d = new Date(), cy = act ? 50 : 52; J(338, cy, (d.getHours() + d.getMinutes() / 60) * TAU / 12, () => seg(0, 0, 0, -8, A.INK, 2.6)); J(338, cy, d.getMinutes() * TAU / 60, () => seg(0, 0, 0, -13, A.INK, 1.8)); J(338, cy, Math.floor(T) * TAU / 60, () => seg(0, 3, 0, -14, C.kirmizi, 1)); }
     // hedef: yerde isikli madalyon
     const [gx, gy] = Lv.g, pr = s.it.r; J(gx, gy, 0, () => { const p = 1 + sin(T * 3) * 0.04; ctx.globalAlpha = 0.9; E(A.rgba(A.glow, 0.35), 0, 0, (pr + 15) * p, (pr + 15) * 0.8 * p, { w: 0, g: 0 }); ctx.save(); ctx.scale(1, 0.8); J(0, 0, T * 0.25, () => { ring(0, 0, (pr + 13) * p, 20, 2.1, 0, TAU, A.INK); ring(0, 0, (pr + 13) * p, 20, 1.5); ring(0, 0, (pr + 5) * p, 14, 1.1); }); ctx.restore(); ctx.globalAlpha = 1; });
     for (const p of Lv.p) if (p[0] === 'ruzgar') W.wind(p, T, s.gust);
     if (Lv.s2) { const z = s.it.r < 22 ? 1.38 : 1, q = s.part ? Lv.g : Lv.s2; J(q[0], q[1], 0, () => { E('rgba(27,12,16,.32)', 0, s.it.r * 0.62, s.it.r, s.it.r * 0.34, { w: 0, g: 0 }); A.item(s.it.id, T); }, z); }
     // degnek
     if (s.held && app.phase === 'play') { const bx = s.x + (s.x - 200) * 0.12, by = 704 + v.bot; seg(s.x, s.y, bx, by, A.rgba('#1b0c10', 0.75), 5); seg(s.x, s.y, bx, by, C.safran, 2.2); }
-    const side = gx < 200 ? 1 : -1, kid = { x: clamp(gx + side * (pr + 26), 20, 380), y: Math.min(gy + 12, 690) };
+    const kid = s.kid || (s.kid = kidSpot(s)), side = kid.x > gx ? 1 : -1;
     const list = s.obs.map((o) => [o.y, () => (o.k === 'dede' ? J(o.x, o.y, o.hit * sin(T * 30) * 0.02, () => D.lying(T, dedeState(s, act))) : W.prop(o, T))]);
     for (const m of s.mov) list.push([m.y, () => J(m.x, m.y, 0, () => D.mover[m.k](T, m), m.face, 1)]); for (const d of s.toys) list.push([d.y - 6, () => W.duck(d, T)]);
     for (const r of s.rings) list.push([r.y, () => { J(r.x, r.y, 0, () => D.ringer[r.k](T, r), 1.1); if (r.on) { const u = (T * (r.t > 2.1 ? 2.4 : 1.3)) % 1; for (const k of [u, (u + 0.5) % 1]) { ctx.globalAlpha = 1 - k; E(null, r.x, r.y - 24, 20 + k * 26, 20 + k * 26, { w: 3, k: r.t > 1.4 ? C.nar : C.krem }); } ctx.globalAlpha = 1; } }]);
@@ -175,7 +181,7 @@
     if (app.phase === 'play') { const pk = s.prox(), rr = s.it.r + 12, y = s.y - s.it.r * 0.25, allow = s.mask / pk; if (allow > 0.03) { ctx.globalAlpha = 0.95; E(null, s.x, y, rr + allow * 46, rr + allow * 46, { w: 4, k: '#ffd45e' }); ctx.globalAlpha = 0.2; E(C.safran, s.x, y, rr + allow * 46, rr + allow * 46, { w: 0, g: 0 }); ctx.globalAlpha = 1; } if (vis.noise > 0.03) { const bad = vis.noise > allow + 0.02, q = rr + vis.noise * 46 + (bad ? sin(T * 50) * 1.5 : 0); ctx.globalAlpha = clamp(vis.noise * 3, 0.25, 0.95); E(null, s.x, y, q, q, { w: bad ? 4.4 : 2.4, k: bad ? '#ff4a26' : '#fff6dd' }); ctx.globalAlpha = 1; } }
     // horultu harfleri isigin ustunde
     const mx = s.ear.x + 8, my = s.ear.y - 14; for (const w of vis.waves) for (let i = 0; i < w.n + 1; i++) { const u = (w.t - i * w.d * 0.2) / 1.25; if (u < 0 || u > 1) continue; ctx.globalAlpha = Math.min(1, u * 6) * (1 - u); A.text(i ? 'r' : 'H', mx + i * 9 - 24 + sin(u * 5 + i) * 7, my - 24 - u * 58, 20 + u * 12, C.safran, { k: A.INK, w: 4 }); } ctx.globalAlpha = 1;
-    if (vis.bub > 0.05 && app.phase !== 'intro') { ctx.globalAlpha = vis.bub; W.bubble(s.dream.id, clamp(Lv.d[0] + 48, 60, 342), Lv.d[1] - 138 + sin(T * 1.1) * 2, 0.82 + (1 - vis.bub) * 0.4, T); ctx.globalAlpha = 1; }
+    if (vis.bub > 0.05 && app.phase !== 'intro') { const bx = clamp(Lv.d[0] + 48, 60, 342), by = Lv.d[1] - 138; ctx.globalAlpha = vis.bub * lerp(0.22, 1, smooth(30, 62, dist(s.x, s.y, bx, by) - s.it.r)); W.bubble(s.dream.id, bx, by + sin(T * 1.1) * 2, 0.82 + (1 - vis.bub) * 0.4, T); ctx.globalAlpha = 1; }
     if (s.state === 'warn' || app.phase === 'waking') { const k = G.easeOutBack(clamp(s.stT * 6, 0, 1)); A.text(app.phase === 'waking' ? '!' : '?', s.ear.x + 34, s.ear.y - 38, 46 * k, C.nar, { k: C.krem, w: 7 }); }
     for (const p of vis.conf) J(p.x, p.y, p.r, () => { ctx.globalAlpha = Math.min(1, p.l * 2); ctx.fillStyle = p.k; ctx.fillRect(-4, -2.5, 8, 5); ctx.globalAlpha = 1; });
     if (app.phase === 'play') drawHint(s);
@@ -184,11 +190,12 @@
     if (app.paused) drawPause(); if (app.phase === 'result') drawResult(s);
   };
   const useRoomAt = (act, Lv) => { // zoom varken onbellek resmi de donusumle cizilir
-    if (vis.zoom < 0.01) return useRoom(act, Lv); const z = v.s * v.dpr; A.glow = W.THEME[act].glow; ctx.drawImage(room, -v.side, -v.top, room.width / z, room.height / z);
+    if (vis.zoom < 0.01) return useRoom(act, Lv); const z = v.s * v.dpr; A.glow = W.THEME[act].glow; ctx.drawImage(room, -v.side, -v.top, room.width / z, room.height / z); W.hands(act, T);
   };
   // Sozsuz ogretim: hayalet el gosterir, oyuncu taklit eder.
   const drawHint = (s) => {
-    const h = s.L.hint; if (!h) return;
+    if (s.part && !s.held) hand(s.x + 4, s.y + 30 + Math.abs(sin(T * 4)) * 8, sin(T * 4) < 0.4, 0.95);
+    const h = s.L.hint;
     if (h === 'drag' && vis.moved < 90) { const pts = [[322, 214], [322, 330], [300, 440], [180, 520], [84, 590]], u = (app.pt * 0.16) % 1.15; ctx.globalAlpha = 0.9; for (let i = 0; i < 22; i++) { const p = along(pts, i / 21); dot(p[0], p[1], 2.6, A.INK); dot(p[0], p[1], 1.8, i / 21 < u ? C.safran : C.krem); } ctx.globalAlpha = 1; const p = along(pts, Math.min(1, u)); hand(p[0], p[1] + 16, true, u > 1 ? (1.15 - u) * 6.6 : Math.min(1, u * 14)); }
     if (h === 'snore' && !s.held && vis.moved < 260) { const go = s.mask > 0.22; vis.hint = damp(vis.hint, go ? 1 : 0, 6, 1 / 60); hand(s.x + 4, s.y + 24 + vis.hint * 44, go, 0.95); }
     if (h === 'freeze' && s.state !== 'sleep' && vis.warnN < 4) { const k = 1 + sin(T * 7) * 0.05; J(200, 440, 0, () => { E(A.rgba('#1b0c10', 0.55), 0, 0, 50, 50, { w: 0, g: 0 }); E(null, 0, 0, 50, 50, { w: 3.4, k: s.speed > G.STILL ? C.nar : C.safran }); hand(3, 0, false, 1, true); }, k); }
@@ -217,7 +224,7 @@
     for (let i = 0; i < 3; i++) { const q = clamp((app.pt - 0.45 - i * 0.38) * 4, 0, 1), x = 200 + (i - 1) * 78, yy = y + 74 - (i === 1 ? 12 : 0); A.star(A.rgba('#1b0c10', 0.5), x, yy, 32, { w: 2, g: 0 }); if (i < n && q > 0) J(x, yy, (1 - q) * 2, () => { A.star(C.safran, 0, 0, 34, { w: 3 }); A.rosette(0, 1, 8); }, G.easeOutBack(q)); }
     A.text(app.pick, 200, y + 146, 31, C.krem, { k: A.INK, w: 5 }); A.text(`Sessizlik  %${Math.round(s.silence() * clamp(app.pt / 1.3, 0, 1))}`, 200, y + 175, 21, C.safran);
     if (un) { const z = G.easeOutBack(clamp((app.pt - 1.5) * 2.5, 0, 1)); if (z > 0) J(200, y + 238, 0, () => { if (un.k === 'ruya') { W.bubble(un.id, -72, -4, 1.05, T, false); A.text('Yeni rüya', 64, -14, 16, C.safran, { f: 'b' }); A.wrap(un.ad, 130, 22).forEach((l, i) => A.text(l, 64, 10 + i * 22, 22, C.krem)); } else { S(C.nar, 'M-120 -34H-60V34H-120Z', { g: [-90, 0, 44] }); A.itemIn(G.LEVELS[un.act * 6].item, -90, 0, 24, T); A.text('Yeni perde açıldı', 44, -10, 16, C.safran, { f: 'b' }); A.text(un.ad, 44, 22, 30, C.krem); } }, z); }
-    const by = y + (un ? 340 : 240); const last = app.idx === 23; button('next', 200, by, 36, 'sonraki', C.yesil, () => (last && !G.save.ended ? go(() => { G.save.ended = true; G.store(); setScr('end'); app.said = 0; }) : last ? go(() => { setScr('map'); }) : go(() => start(app.idx + 1)))); button('ret', 112, by + 4, 25, 'tekrar', C.civit, () => go(() => start(app.idx))); button('map', 288, by + 4, 25, 'harita', C.mor, () => go(() => { setScr('map'); toCurrent(); }));
+    const by = y + (un ? 340 : 240); const last = app.idx === 23; button('next', 200, by, 36, 'sonraki', C.yesil, () => (last && !G.save.ended ? go(() => { G.save.ended = true; G.store(); setScr('end'); app.said = 0; }) : last ? go(() => { setScr('map'); toCurrent(); }) : go(() => start(app.idx + 1)))); button('ret', 112, by + 4, 25, 'tekrar', C.civit, () => go(() => start(app.idx))); button('map', 288, by + 4, 25, 'harita', C.mor, () => go(() => { setScr('map'); toCurrent(); }));
     ctx.restore(); if (k < 0.99 && app.pt < 0.6) btns.length = 0;
   };
 
@@ -248,7 +255,7 @@
     W.light(v, 3, { t: T, x: 180, y: 380, dim: slp * 0.5, red: 0, flash: 0 });
     END.forEach(([a, s], i) => { if (t > a && t < a + 2.5) balloon(s, 60, G.easeOutBack(clamp((t - a) * 4, 0, 1)), -30); if (t > a && app.said === i) { app.said++; au.speak(s, 0.5); } });
     if (slp > 0.9 && (app.rs || 0) < T) { app.rs = T + 2.85; au.snore(1.3, 2, 1); }
-    if (t > 10.5) { const k = clamp((t - 10.5) * 1.5, 0, 1); ctx.globalAlpha = k; A.text('Son', 200, 92, 66, C.krem, { k: A.INK, w: 10 }); A.text(`${total()} / 72 yıldız`, 200, 126, 23, C.safran, { k: A.INK, w: 5 }); A.text('Fil de uyudu. Sakın kimse kıpırdamasın.', 200, 154, 18, C.krem, { f: 'b', k: A.INK, w: 5 }); ctx.globalAlpha = 1; button('map', 200, botY() - 60, 34, 'harita', C.yesil, () => go(() => setScr('map'))); }
+    if (t > 10.5) { const k = clamp((t - 10.5) * 1.5, 0, 1); ctx.globalAlpha = k; A.text('Son', 200, 92, 66, C.krem, { k: A.INK, w: 10 }); A.text(`${total()} / 72 yıldız`, 200, 131, 23, C.safran, { k: A.INK, w: 5 }); A.text('Fil de uyudu. Sakın kimse kıpırdamasın.', 200, 159, 18, C.krem, { f: 'b', k: A.INK, w: 5 }); ctx.globalAlpha = 1; button('map', 200, botY() - 60, 34, 'harita', C.yesil, () => go(() => { setScr('map'); toCurrent(); })); }
   };
 
   // --- Kapak ---
@@ -295,8 +302,8 @@
 
   // --- Girdi: tek parmak ---
   const hitBtn = (x, y) => { for (let i = btns.length - 1; i >= 0; i--) { const b = btns[i]; if (b.clip !== undefined && y < b.clip) continue; if (b.w ? Math.abs(x - b.x) < b.w / 2 && Math.abs(y - b.y) < b.h / 2 : dist(x, y, b.x, b.y) < b.r + 6) return b; } return null; };
-  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); if (press) return; au.init(); const [x, y] = toWorld(e.clientX, e.clientY); try { cv.setPointerCapture(e.pointerId); } catch (er) { /* sentetik olay */ } press = { id: e.pointerId, x, y, sx: x, sy: y, btn: null, moved: 0 }; if (curCb) return; const b = hitBtn(x, y); if (b) { press.btn = b.id; return; } if (app.scr === 'play') { if (app.phase === 'intro') app.pt = Math.max(app.pt, 1.6); else if (app.phase === 'play' && !app.paused) { press.game = app.sim.down(x, y) === 'item'; onEvents(app.sim); } } });
-  cv.addEventListener('pointermove', (e) => { if (!press || e.pointerId !== press.id) return; const [x, y] = toWorld(e.clientX, e.clientY), dx = x - press.x, dy = y - press.y; press.x = x; press.y = y; press.moved += Math.hypot(dx, dy); if (press.game && app.phase === 'play' && !app.paused) app.sim.move(dx, dy); else if ((app.scr === 'map' || app.scr === 'book') && !press.game) { if (press.moved > 9) { press.btn = null; scroll -= dy; scrollV = -dy * 60; } } });
+  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); if (press) return; au.init(); const [x, y] = toWorld(e.clientX, e.clientY); try { cv.setPointerCapture(e.pointerId); } catch (er) { /* sentetik olay */ } press = { id: e.pointerId, x, y, sx: x, sy: y, btn: null, moved: 0 }; if (curCb) return; const b = hitBtn(x, y); if (b) { press.btn = b.id; return; } if (app.scr === 'play') { if (app.phase === 'intro') app.pt = Math.max(app.pt, 1.6); else if (app.phase === 'play' && !app.paused) { press.game = app.sim.down(x, y) === 'item'; press.off = !press.game; onEvents(app.sim); } } });
+  cv.addEventListener('pointermove', (e) => { if (!press || e.pointerId !== press.id) return; const [x, y] = toWorld(e.clientX, e.clientY), dx = x - press.x, dy = y - press.y; press.x = x; press.y = y; press.moved += Math.hypot(dx, dy); if (!press.game && !press.off && !press.btn && app.scr === 'play' && app.phase === 'play' && !app.paused && !curCb) { press.game = true; app.sim.down(-999, -999); } if (press.game && app.phase === 'play' && !app.paused) app.sim.move(dx, dy); else if ((app.scr === 'map' || app.scr === 'book') && !press.game) { if (press.moved > 9) { press.btn = null; scroll -= dy; scrollV = -dy * 60; } } });
   const end = (e) => { if (!press || e.pointerId !== press.id) return; const p = press; press = null; if (p.game && app.sim) app.sim.up(); if (p.btn && e.type === 'pointerup' && !curCb) { const b = hitBtn(p.x, p.y); if (b && b.id === p.btn) { G.haptic.hit(0.35, 0.6); b.fn(); } } };
   cv.addEventListener('pointerup', (e) => { au.init(); end(e); }); cv.addEventListener('pointercancel', end); cv.addEventListener('contextmenu', (e) => e.preventDefault()); document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
   const sleep = () => { if (app.scr === 'play' && app.phase === 'play') { app.paused = true; app.sim.up(); au.quiet(); } press = null; G.haptic.drag(0); au.suspend(); };
@@ -306,16 +313,19 @@
   if (globalThis.ResizeObserver) new ResizeObserver(() => { const b = v.st; resize(); if (v.st !== b) G.native('alan', { info: `guvenli ${Math.round(v.st * v.s)}` }); }).observe(probe, { box: 'border-box' });
 
   // --- Kare ---
-  let lastT = 0;
+  let lastT = 0, avg = 16, trial = 0, was = 0, lock = false;
   const frame = (now) => {
     requestAnimationFrame(frame); const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016), raw = now - lastT; lastT = now; G.tick(dt);
     // Cihaz yetisemezse kare hizini korumak icin cozunurluk kademeli duser.
-    if (raw < 200) slow = Math.max(0, slow + (raw > 21 ? 1 : -0.7)); if (slow > 50 && quality > 0.6) { quality -= 0.15; slow = 0; resize(); }
+    // Ise yaramazsa (Dusuk Guc Modu kareyi 30'a kilitler) geri alinir: bosuna bulaniklasmasin.
+    if (raw > 200) return; avg += (raw - avg) * 0.06;
+    if (trial > 0) { if (--trial === 0 && avg > was * 0.93) { quality = Math.min(1, quality + 0.15); lock = true; resize(); } return; }
+    slow = Math.max(0, slow + (raw > 21 ? 1 : -0.7)); if (slow > 50 && quality > 0.6 && !lock) { was = avg; trial = 80; quality -= 0.15; slow = 0; resize(); }
   };
   G.tick = (dt) => {
-    T += dt; app.t += dt; btns.length = 0; shake = Math.max(0, shake - dt * 2.6); if (!press) { scroll += scrollV * dt; scrollV *= Math.exp(-4 * dt); } scroll = clamp(scroll, 0, Math.max(0, scrollMax));
+    if (!app.paused) T += dt; app.t += dt; btns.length = 0; shake = Math.max(0, shake - dt * 2.6); if (!press) { scroll += scrollV * dt; scrollV *= Math.exp(-4 * dt); } else scrollV *= Math.exp(-14 * dt); scroll = clamp(scroll, 0, Math.max(0, scrollMax));
     if (cur !== curTo) { cur = curTo > cur ? Math.min(1, cur + dt * 3) : Math.max(0, cur - dt * 2.2); if (cur === 1 && curCb) { const f = curCb; curCb = null; curTo = 0; f(); } }
-    au.update(); A.use(ctx); const z = v.s * v.dpr, q = calm.matches ? 0 : shake * shake * 7; ctx.setTransform(z, 0, 0, z, (v.side + sin(T * 71) * q) * z, (v.top + cos(T * 63) * q) * z);
+    au.update(); A.use(ctx); const z = v.s * v.dpr, [sx, sy] = shakeXY(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#2a0a16'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(z, 0, 0, z, (v.side + sx) * z, (v.top + sy) * z);
     if (app.scr === 'play') { updatePlay(dt); drawPlay(); } else if (app.scr === 'title') drawTitle(dt); else if (app.scr === 'map') drawMap(); else if (app.scr === 'book') drawBook(); else if (app.scr === 'rx') drawRx(dt); else if (app.scr === 'end') drawEnd();
     ctx.setTransform(z, 0, 0, z, v.side * z, v.top * z); const e = cur < 0.5 ? 2 * cur * cur : 1 - Math.pow(2 - 2 * cur, 2) / 2, act = app.scr === 'play' ? actOf(app.idx) : 0; if (e > 0 || app.scr === 'play' || v.side > 20) W.curtain(v, e, T, act);
     if (app.scr === 'play' && (app.phase === 'intro' || (app.phase === 'play' && app.pt < 0.3)) && cur > 0.6) drawIntro();

@@ -123,7 +123,7 @@
     uyukla: (t) => { const s = clamp((t - 1.7) / 0.9, 0, 1), sn = s > 0.9 ? 0.5 + 0.5 * sin(t * 2.6) : 0; return base({ aR: lerp(2.0, 0.15, s), eR: lerp(1, 0.1, s), aL: 0.2, eL: 0.2, lean: s * 0.1, headR: s * 0.42, neck: -s * 12, face: { open: lerp(1, 0, s), brow: lerp(1, -0.3, s), mouth: s > 0.5 ? sn * 0.45 : 0.3 + talk(t) * 0.7, puff: sn } }); },
     nutuk: (t) => base({ aR: 1.9, eR: 0.9 + sin(t * 8) * 0.25, aL: 0.9, eL: 1.8, lean: sin(t * 2) * 0.05, headR: sin(t * 4) * 0.05, face: { open: 0.8, brow: 0.7, mouth: talk(t) } }),
     saskin: (t) => base({ aR: 1.2, eR: 1.3, aL: 1.2, eL: 1.3, headR: sin(t * 3) * 0.12, face: { open: 1.15, brow: -0.8, browUp: 1, mouth: 0.25 + talk(t) * 0.4, look: sin(t * 3.4), hat: { r: 0.3, y: 2 } } }),
-    ikram: (t) => base({ aR: 1.4, eR: 0.3 + sin(t * 3) * 0.08, aL: 0.4, eL: 1.8, lean: 0.06, propR: D.seker, face: { open: 0.55, brow: -0.5, mouth: 0.3 + talk(t) * 0.4, blush: 1, look: 0.4 } }),
+    ikram: (t) => base({ aR: 0.95, eR: 1.05 + sin(t * 3) * 0.08, aL: 0.4, eL: 1.8, lean: 0.06, propR: D.seker, face: { open: 0.55, brow: -0.5, mouth: 0.3 + talk(t) * 0.4, blush: 1, look: 0.4 } }),
     takke: (t) => { const v = Math.max(0, sin(clamp(t / 1.5, 0, 1) * Math.PI)) * 60; return base({ aR: 2.7, eR: 0.35, aL: 2.7, eL: 0.35, hop: Math.abs(sin(t * 12)) * 5, face: { open: 1.2, brow: -0.9, browUp: 1, mouth: 0.9 * (t < 1.7 ? 1 : 0.3), mus: 1, hat: { y: v, r: t < 1.5 ? t * 8.4 : 0.18 } } }); },
   });
   G.REACTIONS = [

@@ -9,6 +9,7 @@ Dede uyuyor, iş çok. Karagöz gölge oyunu tarzında, tek parmakla ve internet
 Testler (son üçü Playwright ister):
 
     node tests/bot.js      # 24 bölümü üç oyuncu tipiyle oynar, dengeyi denetler
+    node tests/denetim.js  # yerleşim çakışmalarını ve fizik sınırlarını denetler
     node tests/e2e.js      # gerçek dokunuşla uçtan uca akış
     node tests/audio.js    # her sesi işleyip seviyesini ölçer
     node tests/ikon.js     # uygulama ikonunu yeniden üretir

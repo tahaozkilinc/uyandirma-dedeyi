@@ -122,7 +122,7 @@
       ax += wind * (it.lift ? 2600 : 1500) / it.mass;
       this.vx += ax * dt; this.vy += ay * dt;
       this.x += this.vx * dt; this.y += this.vy * dt;
-      this.collide();
+      this.collide(); this.collide();   // ikinci gecis: iki engel arasinda sikisinca tasmasin
       this.speed = Math.hypot(this.vx, this.vy);
 
       // Yuruyus sesi
@@ -175,8 +175,15 @@
         }
       }
     }
+    // Oyun bitince sesler, simsek ve gezenler durur; kazanildiysa dede uyumaya devam eder.
+    finish(how) {
+      this.done = how; this.vx = this.vy = this.speed = this.noise = this.over = this.gust = 0; this.flash = -1; this.held = false;
+      for (const m of this.mov) m.wait = 1e9; for (const r of this.rings) r.on = false;
+      if (how === 'win' && this.state !== 'sleep') { this.state = 'sleep'; this.stT = 0; this.phase = 0.9; }
+      this.emit(how);
+    }
     step(dt) {
-      if (this.done) return;
+      if (this.done) { if (this.done === 'win') { this.t += dt; this.stepSnore(dt); } return; }
       this.t += dt; this.bumpCd -= dt;
       this.stepSnore(dt); this.stepStir(dt); this.stepItem(dt);
       for (const o of this.obs) o.hit = Math.max(0, o.hit - dt * 1.6);
@@ -186,13 +193,13 @@
         t.on = on; t.sq = Math.max(0, t.sq - dt * 2);
       }
       for (const m of this.mov) {
-        if (m.wait > 0) { m.wait -= dt; continue; }
+        m.flee -= dt; const idle = m.wait > 0;
         const gx = m.d > 0 ? m.bx : m.ax, gy = m.d > 0 ? m.by : m.ay, d = dist(m.x, m.y, gx, gy), v = m.v * (m.flee > 0 ? 3.4 : 1);
-        m.flee -= dt;
-        if (d < 3) { m.d *= -1; m.wait = m.flee > 0 ? 0 : 0.8 + this.rand(); m.face = Math.sign((m.d > 0 ? m.bx : m.ax) - m.x) || 1; }
+        if (idle) m.wait -= dt;
+        else if (d < 3) { m.d *= -1; m.wait = m.flee > 0 ? 0 : 0.8 + this.rand(); m.face = Math.sign((m.d > 0 ? m.bx : m.ax) - m.x) || 1; }
         else { m.x += (gx - m.x) / d * v * dt; m.y += (gy - m.y) / d * v * dt; }
         if (m.flee <= -0.6 && dist(m.x, m.y - 8, this.x, this.y) < this.it.r + m.r) {
-          m.flee = 1.5; m.d *= -1; m.face *= -1; this.impulse(0.6, m.k, m.x, m.y);
+          m.flee = 1.5; if (idle) m.wait = 0; else { m.d *= -1; m.face *= -1; } this.impulse(0.6, m.k, m.x, m.y);
         }
       }
       for (const r of this.rings) {
@@ -206,10 +213,10 @@
         if (this.nextStorm <= 0 && this.flash < 0) { this.flash = 0; this.emit('flash'); }
         if (this.flash >= 0) { this.flash += dt; if (this.flash > 1.1) { this.flash = -1; this.thunder = 2.6; this.nextStorm = 11 + this.rand() * 8; this.emit('thunder'); } }
       }
-      if (this.wake >= 1) { this.wake = 1; this.done = 'wake'; this.emit('wake'); }
+      if (this.wake >= 1) { this.wake = 1; this.finish('wake'); }
       else if (dist(this.x, this.y, this.L.g[0], this.L.g[1]) < 24 && this.speed < 60) {
         if (this.L.s2 && !this.part) { this.part = 1; [this.x, this.y] = [this.tx, this.ty] = this.L.s2; this.vx = this.vy = this.speed = this.noise = this.tilt = this.tiltV = 0; this.held = false; this.emit('part'); }
-        else { this.done = 'win'; this.emit('win'); }
+        else this.finish('win');
       }
     }
     stars() { const [a, b] = G.starLimits(this.it.mass, this.L.s2); return this.total < a ? 3 : this.total < b ? 2 : 1; }

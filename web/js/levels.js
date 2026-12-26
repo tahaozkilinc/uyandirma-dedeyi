@@ -82,13 +82,13 @@
       o: [['puf', 326, 560]], p: [['hali', 60, 430, 280, 120]] },
     { item: 'kumanda', is: 'Kumandayı kap.', uyan: 'İzliyordum onu! Gözüm kapalı izliyordum!',
       s: [70, 214], g: [80, 616], d: [238, 350], stir: 0, dream: 0, hint: 'snore',
-      o: [['paravan', 128, 500, 240], ['saksi', 350, 610]], p: [['gicir', 14, 330, 110, 110]] },
+      o: [['paravan', 128, 500, 240], ['saksi', 330, 610]], p: [['gicir', 14, 330, 110, 110]] },
     { item: 'cay', is: 'Çayı dökmeden getir.', uyan: 'Demini almış mı bari?',
       s: [330, 220], g: [316, 610], d: [160, 350], stir: [8, 12], first: 4, dream: 1, hint: 'freeze',
       o: [['paravan', 284, 490, 216], ['vazo', 60, 470]], p: [['hali', 130, 520, 200, 120]] },
     { item: 'dis', is: 'Takma dişleri kaçır.', uyan: 'Diflerim nerede? Diflerimi verin!',
       s: [66, 612], g: [326, 224], d: [284, 636], stir: [8, 12], dream: 1,
-      o: [['paravan', 280, 400, 224], ['puf', 330, 480]], p: [['gicir', 14, 430, 110, 80]],
+      o: [['paravan', 280, 400, 224], ['puf', 196, 452]], p: [['gicir', 14, 430, 110, 80]],
       m: [['kedi', 60, 320, 230, 330, 26]] },
     { item: 'gozluk', is: 'Gözlüğü burnuna geri tak.', uyan: 'Rüyayı net görmeye başlamıştım!',
       s: [330, 622], g: [64, 250], d: [212, 340], stir: [7, 11], dream: 2,
@@ -97,7 +97,7 @@
     { item: 'papagan', is: 'Papağanı susmadan çıkar.', uyan: 'Kim dedi "bunak"? Kuş mu dedi?',
       s: [200, 226], g: [200, 616], d: [200, 420], stir: [7, 10], dream: 2,
       o: [['lamba', 100, 580], ['puf', 330, 620]], p: [['gicir', 300, 350, 92, 90]],
-      t: [[50, 320], [62, 470]], ring: [['telefon', 40, 668, 9, 22]] },
+      t: [[50, 320], [62, 470]], ring: [['telefon', 40, 628, 9, 22]] },
 
     { item: 'kapak', is: 'Tencere kapağını kap.', uyan: 'Marş mı çaldı? Hazır ol!',
       s: [60, 220], g: [344, 634], d: [112, 640], stir: [8, 12], dream: 3,
@@ -128,7 +128,7 @@
       m: [['tavuk', 210, 650, 350, 640, 26]] },
     { item: 'balon', is: 'Balonları kaçırmadan getir.', uyan: 'Doğum günüm mü? Kaç oldum? Söyleme.',
       s: [60, 250], g: [340, 252], d: [200, 640], stir: [7, 10], dream: 6,
-      o: [['can', 200, 236], ['saksi', 200, 292], ['can', 200, 346], ['saksi', 200, 404]], p: [['ruzgar', 90, 420, 220, 140, 1]] },
+      o: [['can', 200, 236], ['saksi', 200, 292], ['saksi', 200, 348], ['saksi', 200, 404]], p: [['ruzgar', 90, 420, 220, 140, 1]] },
     { item: 'bisiklet', is: 'Bisikleti balkondan geçir.', uyan: 'Zili çalma! Zili ben çalarım!',
       s: [336, 236], g: [310, 616], d: [142, 350], stir: [6, 10], dream: 7,
       o: [['paravan', 284, 500, 216], ['kova', 50, 440]], p: [['gicir', 30, 510, 110, 90]],
@@ -162,11 +162,11 @@
     { item: 'roket', is: 'Roketi rampaya çıkar.', uyan: "Ay'a mı gidiyoruz? Hırkamı alayım.",
       s: [84, 612], g: [330, 252], d: [130, 450], stir: [5.5, 9], dream: 11, storm: 1, dark: 1,
       o: [['vazo', 240, 320], ['vazo', 372, 420], ['vazo', 230, 620]], p: [['gicir', 236, 430, 110, 70]],
-      ring: [['telefon', 40, 330, 7, 19]], m: [['kedi', 340, 660, 350, 560, 14]] },
+      ring: [['telefon', 36, 530, 7, 19]], m: [['kedi', 340, 660, 350, 560, 14]] },
     { item: 'fil', is: 'Fili salona sok.', uyan: 'Kapıyı ört evladım, cereyan yapıyor.',
       s: [68, 256], g: [84, 612], d: [290, 344], stir: [6, 9], dream: 11, storm: 1,
       o: [['paravan', 116, 484, 216]], p: [['gicir', 14, 380, 165, 56], ['hali', 200, 400, 170, 60]],
-      ring: [['telefon', 30, 470, 12, 30]] },
+      ring: [['telefon', 360, 650, 12, 30]] },
   ];
 
   // Nobet: bolumler aynalanir ve art arda gelir.
@@ -176,8 +176,8 @@
     m: L.m && L.m.map(([k, a, b, c, d, v]) => [k, 400 - a, b, 400 - c, d, v]), ring: L.ring && L.ring.map(([k, x, ...r]) => [k, 400 - x, ...r]), hint: null,
   });
   // n. teslimat: onceki 3 bolum tekrarlanmaz, ilkler hafif, sonrakiler her seyden.
-  G.dutyLevel = (n, r, recent) => {
-    const lo = n < 3 ? 2 : n < 8 ? 3 : 6, hi = n < 3 ? 8 : n < 8 ? 17 : 24; let i; do i = lo + Math.floor(r() * (hi - lo)); while (recent.includes(i));
+  G.dutyLevel = (n, r, recent, open = 24) => {   // open: oyuncunun bitirdigi bolum sayisi, gorulmemis perdeler cikmaz
+    const hi = Math.min(n < 3 ? 8 : n < 8 ? 17 : 24, Math.max(6, open)), lo = Math.min(n < 3 ? 2 : n < 8 ? 3 : 6, hi - 4); let i; do i = lo + Math.floor(r() * (hi - lo)); while (recent.includes(i));
     const L = r() < 0.5 ? G.mirror(G.LEVELS[i]) : Object.assign({}, G.LEVELS[i], { hint: null }), k = Math.max(0.6, 1 - n * 0.02); L.stir = [L.stir[0] * k, L.stir[1] * k]; L.first = 0; return [i, L];
   };
 })();

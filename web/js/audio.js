@@ -137,7 +137,7 @@
   // Ninni: menude tam, oyunda seyrek. Dede kipirdaninca susar: sessizlik gerilimdir.
   const TUNE = [[4, 2], [5, 1], [4, 1], [3, 2], [2, 2], [3, 1], [2, 1], [1, 2], [0, 4], [2, 2], [3, 1], [4, 1], [5, 2], [4, 2], [3, 1], [1, 1], [2, 2], [0, 4], [7, 2], [6, 1], [5, 1], [4, 3], [5, 1], [4, 1], [3, 1], [2, 1], [1, 1], [0, 4]];
   let mi = 0, mt = 0, mode = 'menu', tick = 0;
-  U.mode = (m, act = 0) => { mode = m; if (!U.on) return; to(mus.gain, m === 'menu' ? 0.55 : m === 'game' ? 0.26 : 0.0001, 0.3); to(roomG.gain, m === 'game' ? 0.05 : 0.02, 0.5); to(rainG.gain, m === 'game' && act === 3 ? 0.028 : 0, 0.8); U.act = act; };
+  U.mode = (m, act = 0) => { mode = m; if (!U.on) return; U.quiet(); to(mus.gain, m === 'menu' ? 0.55 : m === 'game' ? 0.26 : 0.0001, 0.3); to(roomG.gain, m === 'game' ? 0.05 : 0.02, 0.5); to(rainG.gain, m === 'game' && act === 3 ? 0.028 : 0, 0.8); U.act = act; };
   U.duck = (v) => { if (U.on && mode === 'game') to(mus.gain, v ? 0.0001 : 0.26, v ? 0.05 : 0.8); };
   U.update = () => {
     if (!U.on) return; const t = now(); if (mt < t - 1) mt = t + 0.1;
