@@ -3,7 +3,7 @@
 @font-face{font-family:R;src:url(../web/fonts/rakkas-latin-ext-400-normal.woff2);unicode-range:U+0100-012F,U+0132-02BA}
 @page{size:A4;margin:20mm 19mm}body{font:10.6pt/1.5 "DejaVu Sans","Liberation Sans",sans-serif;color:#26151a}h1{font:400 32pt/1 R;color:#7a1d24;margin:0 0 6pt}h2{font:400 18pt/1.1 R;color:#7a1d24;margin:20pt 0 5pt;break-after:avoid}p,ul,ol{margin:5pt 0}li{margin:3pt 0}table{border-collapse:collapse;width:100%;margin:7pt 0}td,th{border-bottom:1px solid #d9c7a8;padding:5pt 6pt;text-align:left;vertical-align:top}th{background:#f7ecd6}tr{break-inside:avoid}code{font:9.4pt "DejaVu Sans Mono",monospace;background:#f7ecd6;padding:0 3pt}.k{background:#f7ecd6;padding:9pt 12pt;border-radius:6pt;break-inside:avoid}</style></head><body>
 <h1>Uyandırma Dedeyi</h1><p>App Store yayın rehberi</p>
-<p class="k"><b>Durum.</b> Oyun, simge, ekran görüntüleri ve mağaza metinleri depoda hazır. Senin yapman gerekenler: Apple hesabı, gizlilik sayfasını yayına koymak, gerçek iPhone'da denemek ve incelemeye göndermek. Yükleme akışı, Apple hesabı gerektiği için henüz hiç çalıştırılmadı; ilk denemede düzeltme isteyebilir.</p>
+<p class="k"><b>Durum.</b> Oyun, simge, ekran görüntüleri ve mağaza metinleri depoda hazır. Senin yapman gerekenler: Apple hesabı, gizlilik sayfasını yayına koymak, gerçek iPhone'da denemek ve incelemeye göndermek. 1.0 sürümü 27 Aralık 2026'da App Store Connect'e yüklendi; incelemeye gönderilmedi.</p>
 <h2>1. Apple hesabı ve uygulama kaydı</h2><ol>
 <li>developer.apple.com üzerinden Apple Developer Program'a katıl (ücretli, yıllık üyelik).</li>
 <li>Certificates, Identifiers &amp; Profiles bölümünde yeni bir App ID aç. Paket kimliği: <code>com.uyandirmadedeyi.oyun</code>. Alınmışsa ya da değiştirmek istersen projedeki <code>PRODUCT_BUNDLE_IDENTIFIER</code> değerini de değiştir. İlk yüklemeden sonra kimlik değişmez.</li>
@@ -22,7 +22,7 @@
 <li>Sessiz anahtarı açıkken, kulaklıkla ve telefon çalınca ses düzgün mü?</li>
 <li>Oyundan çıkıp dönünce mola ekranı geliyor, yıldızlar duruyor mu?</li>
 <li>17., 18. ve 24. bölümler ile Gece Nöbeti fazla zor mu? Simülasyonda en zorlular 17 ve 18 çıktı.</li></ul>
-<h2>4. Gizlilik ve destek sayfası</h2><p>Apple bir gizlilik politikası adresi ve bir destek adresi ister. Hazır sayfa: <code>magaza/site/index.html</code>. Önce içindeki <b>[ILETISIM E-POSTASI]</b> yerine herkese açık olmasını kabul ettiğin bir adres yaz, sonra herhangi bir barındırmaya koy. İki alan için de aynı adres kullanılabilir (gizlilik için sonuna <code>#gizlilik</code> ekle).</p>
+<h2>4. Gizlilik ve destek sayfası</h2><p>Sayfa: <code>docs/index.html</code>. Önce içindeki <b>[ILETISIM E-POSTASI]</b> yerine herkese açık olacak adresini yaz. Sonra GitHub'da depo, Settings, Pages: Source "Deploy from a branch", Branch <code>main</code>, klasör <code>/docs</code>, Save. App Store Connect'e girilecek adresler: gizlilik <code>https://tahaozkilinc.github.io/uyandirma-dedeyi/#gizlilik</code>, destek <code>https://tahaozkilinc.github.io/uyandirma-dedeyi/#destek</code></p>
 <h2>5. App Store Connect alanları</h2><table><tr><th>Alan</th><th>Değer</th></tr>
 <tr><td>Ad, alt başlık, tanıtım, anahtar kelimeler, açıklama</td><td><code>magaza/metinler.txt</code> dosyasından kopyala (karakter sınırları denetlendi)</td></tr>
 <tr><td>Ekran görüntüleri</td><td><code>magaza/ekran/iphone-6.9</code>, <code>iphone-6.3</code> ve <code>ipad-13</code>, 1'den 6'ya sırayla. Zorunlu iPhone boyutu Apple'ın sayfalarında farklı geçiyor, iki set de bu yüzden hazır.</td></tr>

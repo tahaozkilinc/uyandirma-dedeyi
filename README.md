@@ -23,6 +23,6 @@ App Store için gereken her şey `magaza/` klasöründe:
 - `yayin-rehberi.pdf`: adım adım yayın rehberi (kaynağı `rehber.html`)
 - `metinler.txt`: mağaza metinleri
 - `ekran/`: iPhone 6.9", iPhone 6.3" ve iPad 13" görselleri (`node magaza/uret.js` ile yenilenir)
-- `site/index.html`: gizlilik ve destek sayfası (iletişim adresi doldurulmalı)
+- `../docs/index.html`: gizlilik ve destek sayfası, GitHub Pages için (iletişim adresi doldurulmalı)
 
 Yükleme: Actions sekmesindeki "App Store'a yukle" akışı.
