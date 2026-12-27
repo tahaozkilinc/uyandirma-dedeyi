@@ -1,6 +1,7 @@
 name: App Store'a yukle
 # Mac gerektirmez. Actions sekmesinden elle calistirilir; TestFlight'a yukler, incelemeye GONDERMEZ.
-# Gerekli depo sirlari: TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (.p8 dosyasinin tum icerigi)
+# Gerekli depo sirlari: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (.p8 dosyasinin tum icerigi)
+# Istege bagli: TEAM_ID (yoksa Apple'dan okunur)
 on:
   workflow_dispatch:
     inputs:
@@ -21,9 +22,11 @@ jobs:
       - uses: actions/checkout@v5
       - name: Sirlari denetle
         run: |
-          for v in TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!v}" ] || { echo "::error::$v sirri eksik"; exit 1; }; done
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!v}" ] || { echo "::error::$v sirri eksik"; exit 1; }; done
           [[ "$SURUM" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::Surum 1.0 bicimde olmali"; exit 1; }
           (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/anahtar.p8")
+      - name: Paket kimligi, Team ID ve uygulama kaydi
+        run: python3 .github/apple.py "$RUNNER_TEMP/anahtar.p8" com.uyandirmadedeyi.oyun
       - name: Arsivle ve yukle
         run: |
           set -o pipefail

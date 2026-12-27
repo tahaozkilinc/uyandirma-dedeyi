@@ -11,8 +11,8 @@
 <h2>2. Yükleme</h2>
 <p><b>A yolu, Mac olmadan (GitHub).</b></p><ol>
 <li>App Store Connect, Users and Access, Integrations, App Store Connect API: Admin yetkili bir anahtar oluştur, <code>.p8</code> dosyasını indir (yalnızca bir kez indirilebilir, kimseyle paylaşma).</li>
-<li>GitHub'da depo, Settings, Secrets and variables, Actions altına dört sır ekle:
-<table><tr><th>Sır</th><th>Nereden</th></tr><tr><td><code>TEAM_ID</code></td><td>developer.apple.com, Membership details</td></tr><tr><td><code>ASC_KEY_ID</code></td><td>API anahtarının Key ID değeri</td></tr><tr><td><code>ASC_ISSUER_ID</code></td><td>Aynı sayfadaki Issuer ID</td></tr><tr><td><code>ASC_KEY_P8</code></td><td>.p8 dosyasının bütün içeriği</td></tr></table></li>
+<li>GitHub'da depo, Settings, Secrets and variables, Actions altına üç sır ekle (Team ID'yi akış kendisi bulur, paket kimliğini de gerekirse kendisi kaydeder):
+<table><tr><th>Sır</th><th>Nereden</th></tr><tr><td><code>ASC_KEY_ID</code></td><td>API anahtarının Key ID değeri</td></tr><tr><td><code>ASC_ISSUER_ID</code></td><td>Aynı sayfadaki Issuer ID</td></tr><tr><td><code>ASC_KEY_P8</code></td><td>.p8 dosyasının bütün içeriği</td></tr></table></li>
 <li>Çalışma dalını <code>main</code> dalına al. GitHub elle çalıştırma düğmesini ancak bundan sonra gösterir.</li>
 <li>Actions, "App Store'a yukle", Run workflow, sürüm 1.0. Derleme TestFlight'a gider, incelemeye kendiliğinden gönderilmez.</li></ol>
 <p><b>B yolu, Mac ile.</b> <code>ios/UyandirmaDedeyi.xcodeproj</code> dosyasını Xcode 26 veya daha yenisiyle aç. Signing &amp; Capabilities bölümünde takımını seç. Hedefi "Any iOS Device" yap, Product, Archive, sonra Distribute App.</p>
